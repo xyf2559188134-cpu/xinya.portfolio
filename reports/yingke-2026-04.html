@@ -1,0 +1,2800 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>硬氪 · 2026年4月数据复盘</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+  :root {
+    --bg: #FAFAF6;
+    --panel: #FFFFFF;
+    --border: #E8E3D6;
+    --border-strong: #1A1A1A;
+    --text: #161616;
+    --text-mid: #4A4A48;
+    --text-soft: #888780;
+    --accent: #FF5B17;
+    --accent-soft: #FFE7DC;
+    --navy: #142850;
+    --tier-1: #FF5B17;
+    --tier-2: #142850;
+    --tier-3: #B8A98C;
+    --tier-4: #DAD3C1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Noto Sans SC', 'PingFang SC', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-feature-settings: "tnum" 1;
+  }
+  .container { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+  .num { font-family: 'JetBrains Mono', monospace; font-feature-settings: "tnum" 1; }
+
+  /* Masthead */
+  .masthead {
+    border-bottom: 3px solid var(--text);
+    padding: 28px 0 22px;
+    background: var(--bg);
+  }
+  .masthead-row { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+  .masthead-brand {
+    font-family: 'Noto Serif SC', serif;
+    font-weight: 900;
+    font-size: 13px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+  .masthead-brand .accent { color: var(--accent); }
+  .masthead-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-soft);
+    letter-spacing: 1px;
+  }
+  .masthead-title {
+    font-family: 'Noto Serif SC', serif;
+    font-weight: 700;
+    font-size: clamp(38px, 5.5vw, 64px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-top: 18px;
+  }
+  .masthead-title em { font-style: italic; color: var(--accent); font-weight: 400; }
+  .masthead-meta {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 28px; flex-wrap: wrap;
+    font-size: 13px; color: var(--text-mid);
+  }
+  .masthead-meta span strong { color: var(--text); font-weight: 700; }
+
+  /* Sticky nav */
+  nav.toc {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(250, 250, 246, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  nav.toc ul {
+    list-style: none;
+    display: flex; gap: 0;
+    overflow-x: auto;
+  }
+  nav.toc li {
+    flex-shrink: 0;
+    border-right: 1px solid var(--border);
+  }
+  nav.toc li:first-child { border-left: 1px solid var(--border); }
+  nav.toc a {
+    display: block;
+    padding: 14px 20px;
+    color: var(--text-mid);
+    text-decoration: none;
+    font-size: 12px;
+    letter-spacing: 1px;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  nav.toc a:hover { background: var(--text); color: var(--bg); }
+  nav.toc .num-prefix {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent);
+    margin-right: 8px;
+    font-weight: 700;
+  }
+
+  /* Sections */
+  section { padding: 80px 0; border-bottom: 1px solid var(--border); }
+  section.hero { padding-top: 60px; padding-bottom: 60px; }
+  .section-head { margin-bottom: 40px; }
+  .section-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(28px, 3.5vw, 42px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+  .section-sub {
+    margin-top: 14px;
+    font-size: 15px;
+    color: var(--text-mid);
+    max-width: 720px;
+  }
+
+  /* KPI cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border: 1px solid var(--text);
+  }
+  .kpi {
+    padding: 28px 24px;
+    border-right: 1px solid var(--border);
+    background: var(--panel);
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi:last-child { border-right: none; }
+  .kpi-label {
+    font-size: 12px;
+    color: var(--text-soft);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .kpi-value {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1.1;
+    margin-top: 8px;
+    letter-spacing: -0.02em;
+  }
+  .kpi-unit { font-size: 16px; color: var(--text-soft); margin-left: 4px; font-family: 'Noto Sans SC'; font-weight: 400;}
+  .kpi-sub {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+    font-size: 12px;
+    color: var(--text-mid);
+  }
+  .kpi-sub .num { font-weight: 700; color: var(--text); }
+
+  /* Tier section */
+  .tier-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+  #tier-chart { width: 100%; height: 480px; }
+  .tier-list { display: flex; flex-direction: column; gap: 0; }
+  .tier-row {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 12px 1fr auto;
+    gap: 16px;
+    align-items: center;
+  }
+  .tier-row:first-child { border-top: 1px solid var(--text); }
+  .tier-row:last-child { border-bottom: 1px solid var(--text); }
+  .tier-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .tier-name {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .tier-rule {
+    font-size: 11px;
+    color: var(--text-soft);
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 2px;
+  }
+  .tier-stats { text-align: right; }
+  .tier-count {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .tier-pct { font-size: 12px; color: var(--text-mid); margin-top: 2px; }
+
+  .takeaway {
+    margin-top: 36px;
+    padding: 28px 32px;
+    background: var(--text);
+    color: var(--bg);
+    position: relative;
+  }
+  .takeaway::before {
+    content: "—— 关键发现";
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .takeaway p {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  .takeaway .hl { color: var(--accent); font-weight: 700; }
+
+  /* Top 10 table */
+  .top-table-wrap { overflow-x: auto; border: 1px solid var(--text); }
+  table.top-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--panel);
+    font-size: 13px;
+  }
+  table.top-table thead th {
+    background: var(--text);
+    color: var(--bg);
+    font-weight: 500;
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-family: 'JetBrains Mono', monospace;
+    white-space: nowrap;
+  }
+  table.top-table thead th.num-col { text-align: right; }
+  table.top-table tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  table.top-table tbody tr:hover { background: var(--accent-soft); }
+  table.top-table tbody td {
+    padding: 14px 14px;
+    vertical-align: middle;
+  }
+  table.top-table .rank {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    width: 50px;
+  }
+  table.top-table .title-cell { min-width: 320px; max-width: 480px; }
+  table.top-table .title-cell .t-main {
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--text);
+  }
+  table.top-table .title-cell .t-meta {
+    font-size: 11px;
+    color: var(--text-soft);
+    margin-top: 4px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  table.top-table td.num-col {
+    text-align: right;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  table.top-table .pct-good { color: #0f7a3a; font-weight: 700; }
+  table.top-table .pct-bad { color: #c84545; font-weight: 700; }
+
+  .editor-note {
+    margin-top: 36px;
+    border-left: 4px solid var(--accent);
+    padding: 24px 28px;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .editor-note h4 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 20px;
+    margin-bottom: 14px;
+  }
+  .editor-note p { font-size: 15px; line-height: 1.85; color: var(--text-mid); margin-bottom: 12px;}
+  .editor-note p:last-child { margin-bottom: 0; }
+  .editor-note .hl { color: var(--text); font-weight: 700; background: var(--accent-soft); padding: 1px 5px;}
+
+  /* Quadrant section */
+  #scatter-chart { width: 100%; height: 540px; border: 1px solid var(--border); background: var(--panel);}
+  .quad-legend {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .quad-card {
+    border: 1px solid var(--border);
+    border-top: 3px solid;
+    padding: 18px;
+    background: var(--panel);
+  }
+  .quad-card.q1 { border-top-color: #2d8a52; }
+  .quad-card.q2 { border-top-color: #d49a1a; }
+  .quad-card.q3 { border-top-color: #2858a8; }
+  .quad-card.q4 { border-top-color: #888780; }
+  .quad-name {
+    font-family: 'Noto Serif SC', serif;
+    font-weight: 700;
+    font-size: 17px;
+    margin-bottom: 4px;
+  }
+  .quad-meaning { font-size: 12px; color: var(--text-soft); margin-bottom: 10px; line-height: 1.5;}
+  .quad-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+  }
+  .quad-count .small { font-size: 13px; color: var(--text-soft); }
+
+  /* Column performance */
+  .col-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 60px; align-items: start;}
+  #column-chart { width: 100%; height: 380px; }
+  .col-insights {
+    border-top: 2px solid var(--text);
+    padding-top: 20px;
+  }
+  .col-insights h4 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 18px;
+    margin-bottom: 16px;
+  }
+  .col-insights ul { list-style: none; }
+  .col-insights li {
+    padding: 12px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 13.5px;
+    color: var(--text-mid);
+    line-height: 1.6;
+  }
+  .col-insights li strong { color: var(--text); font-family: 'Noto Serif SC', serif;}
+  .col-insights .num { font-weight: 700; color: var(--accent); }
+
+  /* Weekday */
+  #weekday-chart { width: 100%; height: 340px; }
+
+  /* Recommendations */
+  .recs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 0;
+    border: 1px solid var(--text);
+  }
+  .rec {
+    padding: 28px 24px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+    position: relative;
+  }
+  .rec-num {
+    font-family: 'Noto Serif SC', serif;
+    font-style: italic;
+    font-size: 60px;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 12px;
+    font-weight: 400;
+  }
+  .rec-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    line-height: 1.35;
+  }
+  .rec-body {
+    font-size: 13.5px;
+    color: var(--text-mid);
+    line-height: 1.7;
+  }
+  .rec-body .data { color: var(--accent); font-weight: 700; font-family: 'JetBrains Mono', monospace;}
+
+  /* Footer */
+  footer {
+    background: var(--text);
+    color: var(--text-soft);
+    padding: 40px 0;
+    font-size: 12px;
+  }
+  footer .container { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px;}
+  footer .accent { color: var(--accent); font-weight: 700; letter-spacing: 2px;}
+
+  /* ============ NEW: Low-read diagnosis ============ */
+  .severity-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 1px solid var(--text);
+    margin-bottom: 36px;
+  }
+  .sev-card {
+    padding: 26px 28px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+  .sev-card:last-child { border-right: none; }
+  .sev-card.critical { background: #fff8f4; }
+  .sev-card.warning { background: #fdfcf6; }
+  .sev-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .sev-tag.critical { color: #c84545; }
+  .sev-tag.warning { color: #d49a1a; }
+  .sev-count {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 50px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .sev-count .small { font-size: 18px; color: var(--text-soft); margin-left: 6px;}
+  .sev-rule {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--text-mid);
+  }
+  #problem-tag-chart { width: 100%; height: 320px; margin-bottom: 36px; }
+
+  .lowread-table-wrap { border: 1px solid var(--text); overflow-x: auto; }
+  table.lowread-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--panel);
+    font-size: 13px;
+  }
+  table.lowread-table thead th {
+    background: var(--text);
+    color: var(--bg);
+    padding: 10px 14px;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-family: 'JetBrains Mono', monospace;
+    text-align: left;
+    font-weight: 500;
+  }
+  table.lowread-table thead th.num-col { text-align: right; }
+  table.lowread-table tbody tr { border-bottom: 1px solid var(--border); }
+  table.lowread-table tbody td { padding: 14px 14px; vertical-align: middle; }
+  .sev-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .sev-badge.critical { background: #c84545; color: white; }
+  .sev-badge.warning { background: #d49a1a; color: white; }
+  .lowread-table .num-col {
+    text-align: right;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .tag-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+  .chip {
+    font-size: 11px;
+    padding: 2px 8px;
+    background: #f0ede5;
+    color: var(--text-mid);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .chip.danger { background: #fde8e8; color: #c84545; border-color: #f5c8c8; }
+  .chip.warn { background: #fdf3e0; color: #b07910; border-color: #f0d8a8; }
+  .lowread-title {
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: var(--text);
+    font-weight: 500;
+    max-width: 540px;
+  }
+
+  /* ============ NEW: Title features ============ */
+  .title-feat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+  #length-chart { width: 100%; height: 320px; }
+  .feat-bars { border-top: 2px solid var(--text); padding-top: 16px; }
+  .feat-bar-row {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .feat-bar-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+  .feat-bar-name {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .feat-bar-lift {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .feat-bar-lift.positive { color: #2d8a52; }
+  .feat-bar-lift.negative { color: #888; }
+  .feat-bar-track {
+    position: relative;
+    height: 28px;
+    background: #f4f1e8;
+    margin-bottom: 4px;
+  }
+  .feat-bar-fill-yes {
+    position: absolute;
+    left: 50%;
+    height: 100%;
+    background: var(--accent);
+    border-left: 2px solid var(--text);
+  }
+  .feat-bar-fill-no {
+    position: absolute;
+    right: 50%;
+    height: 100%;
+    background: #c8c2b0;
+  }
+  .feat-bar-axis {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-soft);
+  }
+  .feat-bar-meta {
+    font-size: 11px;
+    color: var(--text-soft);
+    margin-top: 6px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .title-sop {
+    margin-top: 40px;
+    padding: 32px;
+    background: var(--text);
+    color: var(--bg);
+  }
+  .title-sop h4 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 24px;
+    margin-bottom: 8px;
+  }
+  .title-sop .sop-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    margin-bottom: 22px;
+  }
+  .sop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px;
+  }
+  .sop-item {
+    border-left: 2px solid var(--accent);
+    padding-left: 14px;
+  }
+  .sop-item-num {
+    font-family: 'Noto Serif SC', serif;
+    font-style: italic;
+    color: var(--accent);
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+  .sop-item-rule {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .sop-item-evidence {
+    font-size: 12px;
+    color: #b8b3a0;
+    line-height: 1.5;
+  }
+
+  /* ============ NEW: Conversion ranking ============ */
+  .conv-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 2px solid var(--text);
+    margin-bottom: 0;
+  }
+  .conv-tab {
+    padding: 14px 22px;
+    cursor: pointer;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-soft);
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+    font-feature-settings: "tnum" 1;
+  }
+  .conv-tab:hover { color: var(--text); }
+  .conv-tab.active {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+  }
+  .conv-tab .tab-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    margin-right: 8px;
+    font-weight: 700;
+  }
+  .conv-panel { display: none; }
+  .conv-panel.active { display: block; }
+  table.conv-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--panel);
+    font-size: 13px;
+    border: 1px solid var(--border);
+    border-top: none;
+  }
+  table.conv-table thead th {
+    background: #f4f1e8;
+    color: var(--text);
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border);
+  }
+  table.conv-table thead th.num-col { text-align: right; }
+  table.conv-table tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+  table.conv-table tbody tr:hover { background: var(--accent-soft); }
+  table.conv-table tbody td { padding: 13px 14px; vertical-align: middle; }
+  table.conv-table .rank {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    width: 50px;
+  }
+  table.conv-table .num-col {
+    text-align: right;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  table.conv-table .hl-rate { color: #2d8a52; font-weight: 700; }
+
+  .conv-shock {
+    margin-top: 32px;
+    background: var(--panel);
+    border: 1px solid var(--text);
+    padding: 28px;
+  }
+  .conv-shock h4 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 20px;
+    margin-bottom: 6px;
+  }
+  .conv-shock-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin-bottom: 18px;
+  }
+  .shift-grid {
+    display: grid;
+    grid-template-columns: 1fr 60px 1fr;
+    gap: 0;
+    align-items: center;
+    margin-top: 16px;
+    border-top: 1px dashed var(--border);
+  }
+  .shift-row { display: contents; }
+  .shift-row > div {
+    padding: 12px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .shift-rank {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    color: var(--text);
+    font-size: 14px;
+    text-align: center;
+  }
+  .shift-rank.read { color: var(--accent); }
+  .shift-rank.conv-good { color: #2d8a52; }
+  .shift-rank.conv-bad { color: #c84545; }
+  .shift-arrow {
+    text-align: center;
+    color: var(--text-soft);
+    font-size: 14px;
+  }
+  .shift-title {
+    font-size: 13px;
+    color: var(--text-mid);
+    line-height: 1.45;
+    padding-right: 12px;
+  }
+  .shift-tail {
+    font-size: 12px;
+    color: var(--text-soft);
+    padding-left: 12px;
+  }
+
+  @media (max-width: 900px) {
+    .severity-grid, .title-feat-grid { grid-template-columns: 1fr; gap: 32px; }
+    .severity-grid .sev-card { border-right: none; border-bottom: 1px solid var(--border);}
+    .shift-grid { grid-template-columns: 1fr; }
+    .shift-arrow { display: none; }
+  }
+
+
+    .container { padding: 0 20px; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .kpi:nth-child(2) { border-right: none; }
+    .kpi:nth-child(1), .kpi:nth-child(2) { border-bottom: 1px solid var(--border); }
+    .tier-grid, .col-grid { grid-template-columns: 1fr; gap: 40px; }
+    .quad-legend { grid-template-columns: repeat(2, 1fr); }
+    .recs-grid { grid-template-columns: 1fr; }
+    section { padding: 56px 0; }
+    .masthead-title { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+<div class="desensitize-banner" style="background:#F4EEE3;color:#4A453D;border-bottom:1px solid #E2D7C5;padding:9px 20px;font-size:12px;line-height:1.5;text-align:center;letter-spacing:0.2px;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;"><strong style="color:#8E3B2E;margin-right:6px;">作品集脱敏版</strong>数据脱敏说明：本作品集展示版本已对公众号后台绝对量级（阅读、转发、涨粉、收藏等）进行等比例脱敏，并隐去粉丝基数与商业合作信息；趋势形态、结构占比与分析方法保持不变，仅用于个人能力展示。</div>
+
+<header class="masthead">
+  <div class="container">
+    <div class="masthead-row">
+      <div class="masthead-brand">硬氪 <span class="accent">·</span> Operations Review</div>
+      <div class="masthead-date">VOL.04 / APRIL · 2026</div>
+    </div>
+    <h1 class="masthead-title">4月数据复盘<br><em>51 篇文章，23.3 万阅读</em></h1>
+    <div class="masthead-meta">
+      <span>统计周期 <strong>2026.04.01 — 04.30</strong></span>
+      <span>数据来源 <strong>已脱敏 · 作品集展示版</strong></span>
+      <span>报告日期 <strong>2026.05.10</strong></span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="container" style="padding-left:0;padding-right:0;">
+    <ul>
+      <li><a href="#overview"><span class="num-prefix">01</span>整体概览</a></li>
+      <li><a href="#tier"><span class="num-prefix">02</span>阅读量分层</a></li>
+      <li><a href="#top10"><span class="num-prefix">03</span>Top 10 复盘</a></li>
+      <li><a href="#quadrant"><span class="num-prefix">04</span>四象限分析</a></li>
+      <li><a href="#column"><span class="num-prefix">05</span>栏目效果</a></li>
+      <li><a href="#weekday"><span class="num-prefix">06</span>发布时间</a></li>
+      <li><a href="#lowread"><span class="num-prefix">07</span>低阅读诊断</a></li>
+      <li><a href="#title-feat"><span class="num-prefix">08</span>标题特征</a></li>
+      <li><a href="#conv"><span class="num-prefix">09</span>拉新效率榜</a></li>
+      <li><a href="#recs"><span class="num-prefix">10</span>下月建议</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- 01 Overview -->
+<section id="overview" class="hero">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-eyebrow">01 / OVERVIEW</div>
+      <h2 class="section-title">整体表现一览</h2>
+      <p class="section-sub">本月发文 51 篇，平均每天 1.7 篇。注意：阅读量并非衡量内容价值的唯一指标，关注转化率与传播率才是真正反映商业价值的核心。</p>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">TOTAL READS</div>
+        <div class="kpi-value num">233,503</div>
+        <div class="kpi-sub">总阅读量 · 篇均 <span class="num">4,578</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">FORWARDS</div>
+        <div class="kpi-value num">15,648</div>
+        <div class="kpi-sub">总转发量 · 传播率 <span class="num">6.70%</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">NEW FOLLOWERS</div>
+        <div class="kpi-value num">1,644</div>
+        <div class="kpi-sub">新增关注 · 转化率 <span class="num">0.704%</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">COMPLETION</div>
+        <div class="kpi-value num">21.6<span class="kpi-unit">%</span></div>
+        <div class="kpi-sub">平均完读率 · 中位 <span class="num">21.0%</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 Tier -->
+<section id="tier">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-eyebrow">02 / TIERING</div>
+      <h2 class="section-title">阅读量分层：二八规律明显</h2>
+      <p class="section-sub">将 51 篇按阅读量分为四档。外环显示文章数量占比，内环显示阅读量贡献占比——你会看到头部 9 篇（占数量 17.6%）贡献了 42.3% 的阅读量。</p>
+    </div>
+    <div class="tier-grid">
+      <div id="tier-chart"></div>
+      <div class="tier-list">
+        <div class="tier-row">
+          <div class="tier-dot" style="background: var(--tier-1);"></div>
+          <div>
+            <div class="tier-name">头部爆款</div>
+            <div class="tier-rule">阅读量 ≥ 6,300</div>
+          </div>
+          <div class="tier-stats">
+            <div class="tier-count num">9 篇</div>
+            <div class="tier-pct">阅读贡献 42.3%</div>
+          </div>
+        </div>
+        <div class="tier-row">
+          <div class="tier-dot" style="background: var(--tier-2);"></div>
+          <div>
+            <div class="tier-name">腰部优质</div>
+            <div class="tier-rule">3,150 ≤ 阅读量 &lt; 6,300</div>
+          </div>
+          <div class="tier-stats">
+            <div class="tier-count num">19 篇</div>
+            <div class="tier-pct">阅读贡献 37.5%</div>
+          </div>
+        </div>
+        <div class="tier-row">
+          <div class="tier-dot" style="background: var(--tier-3);"></div>
+          <div>
+            <div class="tier-name">中部一般</div>
+            <div class="tier-rule">1,260 ≤ 阅读量 &lt; 3,150</div>
+          </div>
+          <div class="tier-stats">
+            <div class="tier-count num">17 篇</div>
+            <div class="tier-pct">阅读贡献 18.0%</div>
+          </div>
+        </div>
+        <div class="tier-row">
+          <div class="tier-dot" style="background: var(--tier-4);"></div>
+          <div>
+            <div class="tier-name">长尾内容</div>
+            <div class="tier-rule">阅读量 &lt; 1,260</div>
+          </div>
+          <div class="tier-stats">
+            <div class="tier-count num">6 篇</div>
+            <div class="tier-pct">阅读贡献 2.3%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="takeaway">
+      <p>头部 9 篇文章（<span class="hl">17.6%</span>）撑起了全月 <span class="hl">42.3%</span> 的阅读量；加上腰部 19 篇，前 28 篇（55%）拿走了近 80% 阅读。<br>这意味着<span class="hl">选题分配的"边际效应"极其显著</span>——多产出 1 篇头部 ≈ 多产出 5 篇长尾。下月内容排期应优先保障头部潜力选题的资源投入。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 03 Top 10 -->
+<section id="top10">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-eyebrow">03 / TOP PERFORMERS</div>
+      <h2 class="section-title">Top 10 重点文章复盘</h2>
+      <p class="section-sub">阅读量最高的 10 篇文章。重点关注「关注转化率」一列——它揭示了流量的真实质量。同样的阅读量，转化率可以差出 20 倍。</p>
+    </div>
+    <div class="top-table-wrap">
+      <table class="top-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>文章标题 / 日期</th>
+            <th class="num-col">阅读量</th>
+            <th class="num-col">转发</th>
+            <th class="num-col">完读率</th>
+            <th class="num-col">转化率</th>
+            <th class="num-col">传播率</th>
+          </tr>
+        </thead>
+        <tbody id="top10-body"></tbody>
+      </table>
+    </div>
+    <div class="editor-note">
+      <h4>编辑点评</h4>
+      <p>Top 10 中有一个值得警惕的现象：<span class="hl">大疆 Pocket 4 报道</span>以 3.3 万阅读高居榜首，但转化率仅 <span class="hl">0.075%</span>，是 Top 10 中最低的。这是典型的"事件流量"——大众科技热点带来的过路用户，并非硬氪目标读者，对长期粉丝资产积累价值有限。</p>
+      <p>真正高质量的流量来自<span class="hl">硬氪首发 · 清华系矿石AI（转化率 1.48%）</span>和<span class="hl">硬氪首发 · 宾大00后高尔夫AI（转化率 1.45%）</span>——它们阅读量虽不是最高，但每千阅读带来约 15 个新关注，是大疆那篇的 20 倍。</p>
+      <p>共性观察：Top 10 中 <span class="hl">7 篇是融资/创业报道</span>，且多数带有"具体团队背景 + 具体融资金额 + 具体赛道"的强信息密度结构。早期项目栏目的"前大疆/前苹果工程师创业"标签效应明显——名校名企背景是硬氪读者的强磁石。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 04 Quadrant -->
+<section id="quadrant">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-eyebrow">04 / QUADRANT</div>
+      <h2 class="section-title">阅读量 × 完读率 四象限</h2>
+      <p class="section-sub">每个点是一篇文章。横轴=阅读量（对数刻度），纵轴=完读率。分割线为阅读量中位数（3,655）和平均完读率（21.6%）。鼠标悬停查看标题。</p>
+    </div>
+    <div id="scatter-chart"></div>
+    <div class="quad-legend">
+      <div class="quad-card q1">
+        <div class="quad-name">高阅 + 高完读</div>
+        <div class="quad-meaning">真·爆款，选题逻辑值得复制</div>
+        <div class="quad-count num">12<span class="small"> 篇 / 23.5%</span></div>
+      </div>
+      <div class="quad-card q2">
+        <div class="quad-name">高阅 + 低完读</div>
+        <div class="quad-meaning">标题党风险，长期会损耗粉丝信任</div>
+        <div class="quad-count num">14<span class="small"> 篇 / 27.5%</span></div>
+      </div>
+      <div class="quad-card q3">
+        <div class="quad-name">低阅 + 高完读</div>
+        <div class="quad-meaning">被埋没的好内容，分发或标题问题</div>
+        <div class="quad-count num">11<span class="small"> 篇 / 21.6%</span></div>
+      </div>
+      <div class="quad-card q4">
+        <div class="quad-name">低阅 + 低完读</div>
+        <div class="quad-meaning">需要重新评估选题方向</div>
+        <div class="quad-count num">14<span class="small"> 篇 / 27.5%</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 Column -->
+<section id="column">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-eyebrow">05 / COLUMNS</div>
+      <h2 class="section-title">栏目 ROI 对比</h2>
+      <p class="section-sub">不同栏目的平均阅读量和关注转化率。柱长=平均阅读，颜色深浅=转化率。最能拉粉的不一定是阅读最高的。</p>
+    </div>
+    <div class="col-grid">
+      <div id="column-chart"></div>
+      <div class="col-insights">
+        <h4>栏目策略洞察</h4>
+        <ul>
+          <li><strong>最前线</strong>：平均阅读 <span class="num">16,875</span>，但转化率仅 <span class="num">0.12%</span>。流量大但是过路客，不出新粉。建议保留作品牌曝光。</li>
+          <li><strong>硬氪专访</strong>：平均阅读 <span class="num">4,723</span>，转化率 <span class="num">0.94%</span>。阅读+转化双优，本月 ROI 之王。下月建议从 3 篇增至 5-6 篇。</li>
+          <li><strong>硬氪首发</strong>：作为主力栏目（30 篇），平均阅读 <span class="num">3,835</span>，转化 <span class="num">0.85%</span>。表现稳定，是粉丝增长的基本盘。</li>
+          <li><strong>独家专访</strong>：仅 2 篇，但转化达 <span class="num">0.86%</span>。建议增加发文密度，扩大优势。</li>
+          <li><strong>早期项目</strong>：阅读和转化中规中矩，但其中 2 篇进入 Top 10，说明选题有爆款潜力，可重点孵化。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 Weekday -->
+<section id="weekday">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-eyebrow">06 / TIMING</div>
+      <h2 class="section-title">发布日期：周五是最佳时机</h2>
+      <p class="section-sub">按周几统计每篇文章的平均阅读量。本月数据显示，<strong>周五发布的文章平均阅读 9,158，是周二的 3.7 倍</strong>。</p>
+    </div>
+    <div id="weekday-chart"></div>
+    <div class="takeaway">
+      <p><strong>周五</strong>表现一骑绝尘（<span class="hl">9,158 平均阅读</span>），其次是<strong>周三</strong>（6,134）。<strong>周二</strong>是低谷（仅 2,498）。<br>建议：将<span class="hl">最重磅的 1-2 篇硬氪首发/独家专访</span>排期至周五，不要把好选题浪费在周二。本月样本仅 4-8 篇/天，建议持续观察 3 个月数据再固化此规律。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 07 Low-read Diagnosis -->
+<section id="lowread">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-eyebrow">07 / DIAGNOSIS</div>
+      <h2 class="section-title">低阅读文章诊断专题</h2>
+      <p class="section-sub">阅读量低于 2,520 的 14 篇文章逐一诊断。阈值选定理由：2520 接近全站 P25（2,345），且数据中存在自然断点；同时按 1,260 内部细分为「严重」与「预警」两档，避免一刀切。</p>
+    </div>
+
+    <div class="severity-grid">
+      <div class="sev-card critical">
+        <div class="sev-tag critical">● CRITICAL · 严重低阅</div>
+        <div class="sev-count num">6<span class="small">篇</span></div>
+        <div class="sev-rule">阅读量 &lt; 1,260 · 占比 11.8% · 必须根因复盘</div>
+      </div>
+      <div class="sev-card warning">
+        <div class="sev-tag warning">● WARNING · 预警低阅</div>
+        <div class="sev-count num">8<span class="small">篇</span></div>
+        <div class="sev-rule">1,260 ≤ 阅读量 &lt; 2,520 · 占比 15.7% · 共性诊断</div>
+      </div>
+    </div>
+
+    <h3 style="font-family:'Noto Serif SC',serif;font-size:18px;margin-bottom:14px;">问题标签频次（共 14 篇文章，可叠加多标签）</h3>
+    <div id="problem-tag-chart"></div>
+
+    <h3 style="font-family:'Noto Serif SC',serif;font-size:18px;margin-bottom:14px;">逐篇诊断详情</h3>
+    <div class="lowread-table-wrap">
+      <table class="lowread-table">
+        <thead>
+          <tr>
+            <th>严重度</th>
+            <th>文章标题</th>
+            <th class="num-col">阅读</th>
+            <th class="num-col">完读率</th>
+            <th>诊断标签</th>
+          </tr>
+        </thead>
+        <tbody id="lowread-body"></tbody>
+      </table>
+    </div>
+
+    <div class="takeaway">
+      <p>14 篇低阅读文章中，<span class="hl">11 篇标题缺具体数字、10 篇缺名企名校背书</span>——这是最高频的两个共性问题，下月的标题模板必须强制包含这两个要素。<br>同时<span class="hl">5 篇属于"内容OK·标题或分发问题"</span>（完读率高于均值），是可以二次拯救的——建议改标题重发或在视频号/朋友圈做切片。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 08 Title Features -->
+<section id="title-feat">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-eyebrow">08 / TITLE PATTERNS</div>
+      <h2 class="section-title">标题特征量化分析</h2>
+      <p class="section-sub">把 51 篇标题拆成 6 个特征维度，看哪些特征对阅读量的影响最显著。这是后续制定「硬氪标题写作 SOP」的数据基础。</p>
+    </div>
+
+    <div class="title-feat-grid">
+      <div>
+        <h3 style="font-family:'Noto Serif SC',serif;font-size:17px;margin-bottom:12px;">标题长度 vs 平均阅读量</h3>
+        <div id="length-chart"></div>
+        <p style="font-size:12px;color:var(--text-soft);margin-top:8px;line-height:1.6;">注：标题长度不含栏目前缀（如"硬氪首发 |"已剔除）。</p>
+      </div>
+      <div>
+        <h3 style="font-family:'Noto Serif SC',serif;font-size:17px;margin-bottom:12px;">关键特征：含 vs 不含 的阅读量差异</h3>
+        <div class="feat-bars" id="feat-bars"></div>
+      </div>
+    </div>
+
+    <div class="title-sop">
+      <div class="sop-sub">—— 硬氪标题写作 SOP（基于本月数据）</div>
+      <h4>5 月起执行的标题规范</h4>
+      <div class="sop-grid" style="margin-top:24px;">
+        <div class="sop-item">
+          <div class="sop-item-num">RULE 01</div>
+          <div class="sop-item-rule">标题必含名企/名校背书</div>
+          <div class="sop-item-evidence">数据：含背书阅读量 6,180，不含 3,156，<b style="color:#fff;">提升 +95.8%</b>。"前大疆""清华系""00后宾大"是最强标签。</div>
+        </div>
+        <div class="sop-item">
+          <div class="sop-item-num">RULE 02</div>
+          <div class="sop-item-rule">标题必含具体数字</div>
+          <div class="sop-item-evidence">数据：含数字 6,422，不含 3,573，<b style="color:#fff;">提升 +79.7%</b>。融资金额、估值、年龄、轮次都算。</div>
+        </div>
+        <div class="sop-item">
+          <div class="sop-item-num">RULE 03</div>
+          <div class="sop-item-rule">长度控制在 25-29 字</div>
+          <div class="sop-item-evidence">数据：25-29字平均阅读 5,235，是最佳区间。极短(&lt;20字) 灾难性偏低。</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 Conversion Ranking -->
+<section id="conv">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-eyebrow">09 / CONVERSION</div>
+      <h2 class="section-title">拉新效率独立榜单</h2>
+      <p class="section-sub">如果说阅读量榜是"曝光榜"，那这里就是"获客榜"。两者重合度比想象中低——下面会展示阅读 Top 10 在转化榜的真实位置。</p>
+    </div>
+
+    <div class="conv-tabs">
+      <button class="conv-tab active" data-target="rate">
+        <span class="tab-num">A</span>按关注转化率
+      </button>
+      <button class="conv-tab" data-target="abs">
+        <span class="tab-num">B</span>按绝对新增关注
+      </button>
+    </div>
+
+    <div class="conv-panel active" id="conv-rate">
+      <table class="conv-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>文章标题</th>
+            <th class="num-col">阅读</th>
+            <th class="num-col">新增关注</th>
+            <th class="num-col">转化率</th>
+            <th class="num-col">完读率</th>
+          </tr>
+        </thead>
+        <tbody id="conv-rate-body"></tbody>
+      </table>
+      <p style="font-size:12px;color:var(--text-soft);margin-top:10px;">说明：为避免小阅读量样本噪音，仅纳入阅读量 ≥ 945 的文章（共 49 篇）。</p>
+    </div>
+
+    <div class="conv-panel" id="conv-abs">
+      <table class="conv-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>文章标题</th>
+            <th class="num-col">阅读</th>
+            <th class="num-col">新增关注</th>
+            <th class="num-col">转化率</th>
+            <th class="num-col">完读率</th>
+          </tr>
+        </thead>
+        <tbody id="conv-abs-body"></tbody>
+      </table>
+    </div>
+
+    <div class="conv-shock">
+      <div class="conv-shock-sub">—— 真相时刻 · 阅读量 Top 10 在转化榜的位置</div>
+      <h4>阅读量第一名 ≠ 拉新第一名</h4>
+      <p style="font-size:14px;color:var(--text-mid);margin-top:8px;line-height:1.7;">下表展示阅读量 Top 10 文章在转化率榜（共 49 篇）里的真实排名。绿色 = 拉新效率仍优秀；红色 = 流量过路客，对粉丝增长几乎没贡献。</p>
+      <div class="shift-grid" id="shift-grid"></div>
+      <p style="font-size:13px;color:var(--text-mid);margin-top:18px;line-height:1.7;border-top:2px solid var(--text);padding-top:18px;"><b>结论：</b>阅读 Top 10 中有 <b style="color:#c84545;">3 篇转化率排名 30 名以后</b>（大疆 #48、前苹果AI宠物 #42、前大疆陪伴机器人 #29）——这些是"过路流量"，曝光价值高但获客价值低。汇报给主编时建议把这一页放出来，避免"看大数定胜负"的误判。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Recommendations -->
+<section id="recs">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-eyebrow">10 / ACTION ITEMS</div>
+      <h2 class="section-title">5 月运营建议</h2>
+      <p class="section-sub">基于以上分析得出的具体可执行动作。每条都附带数据依据，不空谈方法论。</p>
+    </div>
+    <div class="recs-grid">
+      <div class="rec">
+        <div class="rec-num">01</div>
+        <div class="rec-title">硬氪专访增至 5-6 篇</div>
+        <div class="rec-body">本月仅 3 篇但转化率 <span class="data">0.94%</span>，是栏目最高。增加密度可直接拉新粉。按当前转化率，新增 3 篇 ≈ 新增 126+ 关注。</div>
+      </div>
+      <div class="rec">
+        <div class="rec-num">02</div>
+        <div class="rec-title">头部潜力选题排周五</div>
+        <div class="rec-body">周五平均阅读 <span class="data">9,158</span>，是周二的 <span class="data">3.7×</span>。建议本月 4-5 篇高潜力选题集中排周五，避免周二档。</div>
+      </div>
+      <div class="rec">
+        <div class="rec-num">03</div>
+        <div class="rec-title">复盘 14 篇高阅低完文章</div>
+        <div class="rec-body">高阅低完象限有 <span class="data">14 篇</span>（占比 27.5%），存在标题党风险。建议复盘标题套路，避免"标题强于内容"的选题再次发布。</div>
+      </div>
+      <div class="rec">
+        <div class="rec-num">04</div>
+        <div class="rec-title">挖掘 11 篇被埋没好文</div>
+        <div class="rec-body">低阅高完象限的 <span class="data">11 篇</span>内容质量好但传播差。建议二次分发：朋友圈/视频号改造、合集 push、或重写标题再发。</div>
+      </div>
+      <div class="rec">
+        <div class="rec-num">05</div>
+        <div class="rec-title">强化"名企背景创业"标签</div>
+        <div class="rec-body">Top 10 中"前大疆/前苹果/前小米/前顺丰"等背书选题占 <span class="data">5 篇</span>。建议建立专门的"名企离职创业"选题池，目标月产出 8-10 篇。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div><span class="accent">硬氪 · 36KR</span> &nbsp; OPERATIONS DATA REVIEW &nbsp; / &nbsp; 2026.04</div>
+    <div>硬氪月度内容复盘框架 · 已做等比例脱敏仅供作品集展示</div>
+  </div>
+</footer>
+
+<script>
+const DATA = {
+  "overview": {
+    "total_reads": 233503,
+    "total_forwards": 15648,
+    "total_follows": 1644,
+    "avg_completion": 0.2155,
+    "avg_reads_per_article": 4578,
+    "follow_conversion": 0.00704,
+    "forward_rate": 0.06701,
+    "article_count": 51,
+    "date_range": "2026-04-01 至 2026-04-30"
+  },
+  "tiers": [
+    {
+      "name": "中部一般",
+      "count": 17,
+      "reads": 41925,
+      "avg_reads": 2466,
+      "avg_follows": 20
+    },
+    {
+      "name": "头部爆款",
+      "count": 9,
+      "reads": 98666,
+      "avg_reads": 10963,
+      "avg_follows": 68
+    },
+    {
+      "name": "腰部优质",
+      "count": 19,
+      "reads": 87571,
+      "avg_reads": 4609,
+      "avg_follows": 34
+    },
+    {
+      "name": "长尾内容",
+      "count": 6,
+      "reads": 5341,
+      "avg_reads": 890,
+      "avg_follows": 8
+    }
+  ],
+  "top10": [
+    {
+      "title": "最前线 | 大疆发布Pocket 4并预告双摄版本，起售价下调500元",
+      "date": "04-17",
+      "reads": 32742,
+      "forwards": 164,
+      "follows": 25,
+      "completion": 0.4405,
+      "conv_rate": 0.00075,
+      "fwd_rate": 0.00502
+    },
+    {
+      "title": "产品观察 | 追觅入局智能床垫赛道，3个月公司估值10亿",
+      "date": "04-08",
+      "reads": 11322,
+      "forwards": 852,
+      "follows": 107,
+      "completion": 0.2856,
+      "conv_rate": 0.00946,
+      "fwd_rate": 0.07523
+    },
+    {
+      "title": "硬氪首发 | 华为具身智能“1号员工”周顺波创业，获高瓴、五源投资，聚焦家庭具身智能",
+      "date": "04-22",
+      "reads": 9165,
+      "forwards": 808,
+      "follows": 66,
+      "completion": 0.1469,
+      "conv_rate": 0.00715,
+      "fwd_rate": 0.08819
+    },
+    {
+      "title": "硬氪独家 | 博裕、经纬、顺为等投资前新石器COO超亿元，押注AI超便携电子纸",
+      "date": "04-24",
+      "reads": 9114,
+      "forwards": 956,
+      "follows": 72,
+      "completion": 0.238,
+      "conv_rate": 0.00788,
+      "fwd_rate": 0.10487
+    },
+    {
+      "title": "硬氪首发 | 宾大00后团队创业高尔夫AI Agent硬件，获锦秋基金数千万天使轮投资",
+      "date": "04-01",
+      "reads": 8234,
+      "forwards": 958,
+      "follows": 120,
+      "completion": 0.25,
+      "conv_rate": 0.01454,
+      "fwd_rate": 0.1163
+    },
+    {
+      "title": "硬氪专访 | 前小米高管王腾的下一站：从睡眠入手，抓住AI硬件十年一遇的创业窗口",
+      "date": "04-09",
+      "reads": 7760,
+      "forwards": 671,
+      "follows": 88,
+      "completion": 0.1678,
+      "conv_rate": 0.01137,
+      "fwd_rate": 0.08646
+    },
+    {
+      "title": "硬氪首发 | 航空工业老兵带队，eVTOL整机研发企业一年拿下四轮融资",
+      "date": "04-18",
+      "reads": 7367,
+      "forwards": 249,
+      "follows": 63,
+      "completion": 0.2102,
+      "conv_rate": 0.00855,
+      "fwd_rate": 0.03378
+    },
+    {
+      "title": "早期项目 | 前大疆工程师创业陪伴机器人，李泽湘连投三轮，产品即将登陆众筹",
+      "date": "04-12",
+      "reads": 6499,
+      "forwards": 413,
+      "follows": 45,
+      "completion": 0.2617,
+      "conv_rate": 0.00688,
+      "fwd_rate": 0.06359
+    },
+    {
+      "title": "早期项目 | 前苹果员工做了只AI“肩上宠物”，奇绩创坛孵化，要切年轻人潮玩市场",
+      "date": "04-04",
+      "reads": 6463,
+      "forwards": 264,
+      "follows": 30,
+      "completion": 0.3837,
+      "conv_rate": 0.00458,
+      "fwd_rate": 0.04085
+    },
+    {
+      "title": "硬氪首发 | 清华系团队研发矿石AI智能分选机，完成近2亿元C轮融资",
+      "date": "04-05",
+      "reads": 6204,
+      "forwards": 586,
+      "follows": 92,
+      "completion": 0.2593,
+      "conv_rate": 0.01483,
+      "fwd_rate": 0.09445
+    }
+  ],
+  "scatter": [
+    {
+      "title": "最前线 | 大疆发布Pocket 4并预告双摄版本，起售价下调500元",
+      "reads": 32742,
+      "completion": 0.4405,
+      "quadrant": "高阅高完",
+      "follows": 25
+    },
+    {
+      "title": "产品观察 | 追觅入局智能床垫赛道，3个月公司估值10亿",
+      "reads": 11322,
+      "completion": 0.2856,
+      "quadrant": "高阅高完",
+      "follows": 107
+    },
+    {
+      "title": "硬氪首发 | 华为具身智能“1号员工”周顺波创业，获高瓴、五源投资，聚焦家庭具身智能",
+      "reads": 9165,
+      "completion": 0.1469,
+      "quadrant": "高阅低完",
+      "follows": 66
+    },
+    {
+      "title": "硬氪独家 | 博裕、经纬、顺为等投资前新石器COO超亿元，押注AI超便携电子纸",
+      "reads": 9114,
+      "completion": 0.238,
+      "quadrant": "高阅高完",
+      "follows": 72
+    },
+    {
+      "title": "硬氪首发 | 宾大00后团队创业高尔夫AI Agent硬件，获锦秋基金数千万天使轮投资",
+      "reads": 8234,
+      "completion": 0.25,
+      "quadrant": "高阅高完",
+      "follows": 120
+    },
+    {
+      "title": "硬氪专访 | 前小米高管王腾的下一站：从睡眠入手，抓住AI硬件十年一遇的创业窗口",
+      "reads": 7760,
+      "completion": 0.1678,
+      "quadrant": "高阅低完",
+      "follows": 88
+    },
+    {
+      "title": "硬氪首发 | 航空工业老兵带队，eVTOL整机研发企业一年拿下四轮融资",
+      "reads": 7367,
+      "completion": 0.2102,
+      "quadrant": "高阅低完",
+      "follows": 63
+    },
+    {
+      "title": "早期项目 | 前大疆工程师创业陪伴机器人，李泽湘连投三轮，产品即将登陆众筹",
+      "reads": 6499,
+      "completion": 0.2617,
+      "quadrant": "高阅高完",
+      "follows": 45
+    },
+    {
+      "title": "早期项目 | 前苹果员工做了只AI“肩上宠物”，奇绩创坛孵化，要切年轻人潮玩市场",
+      "reads": 6463,
+      "completion": 0.3837,
+      "quadrant": "高阅高完",
+      "follows": 30
+    },
+    {
+      "title": "硬氪首发 | 清华系团队研发矿石AI智能分选机，完成近2亿元C轮融资",
+      "reads": 6204,
+      "completion": 0.2593,
+      "quadrant": "高阅高完",
+      "follows": 92
+    },
+    {
+      "title": "硬氪首发 | “华为天才少年”创业连融超4亿元，做新一代推理芯片重构显存成本",
+      "reads": 6178,
+      "completion": 0.1531,
+      "quadrant": "高阅低完",
+      "follows": 34
+    },
+    {
+      "title": "硬氪首发｜港中文博士和前大疆智能制造负责人创业，要做AI时代的“个性化乐高”",
+      "reads": 5932,
+      "completion": 0.2369,
+      "quadrant": "高阅高完",
+      "follows": 52
+    },
+    {
+      "title": "硬氪首发 | 3个月融资近10亿，深圳量子计算公司完成C+轮融资，并已规模化盈利",
+      "reads": 5178,
+      "completion": 0.1872,
+      "quadrant": "高阅低完",
+      "follows": 41
+    },
+    {
+      "title": "硬氪首发 | 00后上交医学博士做了款可穿戴止鼾设备，获得顺为独家投资",
+      "reads": 5174,
+      "completion": 0.4471,
+      "quadrant": "高阅高完",
+      "follows": 71
+    },
+    {
+      "title": "深挖物理AI的“数字地基”，五一视界的千亿梦想",
+      "reads": 4972,
+      "completion": 0.0337,
+      "quadrant": "高阅低完",
+      "follows": 4
+    },
+    {
+      "title": "硬氪首发 | 00后交大博士做仿生飞行机器人，获启高、奇绩创坛、交大母基金等投资",
+      "reads": 4920,
+      "completion": 0.3202,
+      "quadrant": "高阅高完",
+      "follows": 67
+    },
+    {
+      "title": "硬氪首发 | 清华、哈工大团队做灵巧手，成本降到三分之一，三个月融资近亿元",
+      "reads": 4891,
+      "completion": 0.2057,
+      "quadrant": "高阅低完",
+      "follows": 24
+    },
+    {
+      "title": "硬氪首发 | 大疆系机器人企业半年内再获数亿元融资，上汽等多家产业资本重注",
+      "reads": 4622,
+      "completion": 0.2055,
+      "quadrant": "高阅低完",
+      "follows": 26
+    },
+    {
+      "title": "独家专访 | 拿到大疆、美团投资后，智能派追赶拓竹，要打“老二”翻身仗",
+      "reads": 4576,
+      "completion": 0.1325,
+      "quadrant": "高阅低完",
+      "follows": 30
+    },
+    {
+      "title": "硬氪首发｜原顺丰无人机负责人做eVTOL飞控系统，拿过红杉投资，B轮融资超亿元",
+      "reads": 4402,
+      "completion": 0.1849,
+      "quadrant": "高阅低完",
+      "follows": 33
+    },
+    {
+      "title": "早期项目 | xTool原AI产品负责人创业，推出全球首款针对猫咪的主动照护系统",
+      "reads": 4162,
+      "completion": 0.3721,
+      "quadrant": "高阅高完",
+      "follows": 41
+    },
+    {
+      "title": "硬氪专访 | 半年融资近2亿，他要用AI发球机器人解决全球1亿人的训练难题",
+      "reads": 4062,
+      "completion": 0.1334,
+      "quadrant": "高阅低完",
+      "follows": 21
+    },
+    {
+      "title": "硬氪首发 | 全球唯二、中国唯一造出微米级磁悬浮魔毯，已大规模量产",
+      "reads": 3994,
+      "completion": 0.2929,
+      "quadrant": "高阅高完",
+      "follows": 18
+    },
+    {
+      "title": "一台车库里的\"反向吸尘器\"，如何演变成45亿美元的生意？",
+      "reads": 3963,
+      "completion": 0.0817,
+      "quadrant": "高阅低完",
+      "follows": 3
+    },
+    {
+      "title": "独家专访 | 阿里押注，一年融资12亿，诺瓦聚变创始人说商业化到了最后100米",
+      "reads": 3732,
+      "completion": 0.1408,
+      "quadrant": "高阅低完",
+      "follows": 42
+    },
+    {
+      "title": "硬氪首发 | 深大教授AI芯片项目再融资近亿，主动式散热微系统服务传音",
+      "reads": 3655,
+      "completion": 0.1691,
+      "quadrant": "高阅低完",
+      "follows": 26
+    },
+    {
+      "title": "一家服装科技赛道巨头，为什么入局具身智能？",
+      "reads": 3597,
+      "completion": 0.0723,
+      "quadrant": "低阅低完",
+      "follows": 9
+    },
+    {
+      "title": "硬氪首发 | 核心团队来自微软，获近亿投资，要打通AI进厂最后一公里",
+      "reads": 3357,
+      "completion": 0.1428,
+      "quadrant": "低阅低完",
+      "follows": 18
+    },
+    {
+      "title": "众筹300万美元的Agent盒子，想彻底解决你的算力焦虑",
+      "reads": 3044,
+      "completion": 0.2283,
+      "quadrant": "低阅高完",
+      "follows": 33
+    },
+    {
+      "title": "专访Eight Sleep CTO：被马斯克们买爆的AI床垫，进中国先砍一刀订阅费",
+      "reads": 3005,
+      "completion": 0.1428,
+      "quadrant": "低阅低完",
+      "follows": 32
+    },
+    {
+      "title": "硬氪首发 | 前云丁鹿客创始人创业老年出行产品，顺为、金沙江投过，年营收已过亿",
+      "reads": 2969,
+      "completion": 0.2451,
+      "quadrant": "低阅高完",
+      "follows": 21
+    },
+    {
+      "title": "硬氪首发 | 智能锂电园林公司完成数千万元融资，出货量破万台",
+      "reads": 2932,
+      "completion": 0.2518,
+      "quadrant": "低阅高完",
+      "follows": 25
+    },
+    {
+      "title": "硬氪首发 | 国内首家硅基衬底超导量子整机公司获4000万种子轮融资，解决量子芯片工程化难题",
+      "reads": 2917,
+      "completion": 0.1873,
+      "quadrant": "低阅低完",
+      "follows": 30
+    },
+    {
+      "title": "前苹果工程师做了款体感游戏机，销量拳打Xbox，营收数亿美元",
+      "reads": 2862,
+      "completion": 0.2694,
+      "quadrant": "低阅高完",
+      "follows": 20
+    },
+    {
+      "title": "硬氪首发 | 柔性触觉传感器厂商完成近亿元融资，切入具身智能与锂电安全双场景",
+      "reads": 2831,
+      "completion": 0.2657,
+      "quadrant": "低阅高完",
+      "follows": 26
+    },
+    {
+      "title": "硬氪首发 | 半导体设备老兵创业晶圆键合公司，元禾璞华领投新一轮融资",
+      "reads": 2685,
+      "completion": 0.1875,
+      "quadrant": "低阅低完",
+      "follows": 18
+    },
+    {
+      "title": "硬氪首发 | 首创“玩偶+主机”模式，多智能体儿童AI玩具品牌获数千万元融资",
+      "reads": 2666,
+      "completion": 0.2782,
+      "quadrant": "低阅高完",
+      "follows": 26
+    },
+    {
+      "title": "硬氪专访 | 前迪士尼工程师和MJ联创，要做一款“会呼吸”的DIY仿生机器人",
+      "reads": 2346,
+      "completion": 0.1453,
+      "quadrant": "低阅低完",
+      "follows": 24
+    },
+    {
+      "title": "硬氪首发 | 清华系芯片企业再获数千万融资，要以新技术突破AI算力瓶颈",
+      "reads": 2344,
+      "completion": 0.1032,
+      "quadrant": "低阅低完",
+      "follows": 5
+    },
+    {
+      "title": "硬氪首发 | 高端智能投影品牌获近亿元B轮融资，新品拿下近2000万美金众筹",
+      "reads": 2315,
+      "completion": 0.1818,
+      "quadrant": "低阅低完",
+      "follows": 16
+    },
+    {
+      "title": "硬氪首发 | 打破日本工业镜头垄断，松山湖团队融资数千万",
+      "reads": 2245,
+      "completion": 0.1558,
+      "quadrant": "低阅低完",
+      "follows": 14
+    },
+    {
+      "title": "硬氪首发 | 韩国现代、微光创投押注焊接机器人，营收预计破数亿，拿下船厂数千万订单",
+      "reads": 2003,
+      "completion": 0.2388,
+      "quadrant": "低阅高完",
+      "follows": 14
+    },
+    {
+      "title": "早期项目 | 前地平线产品负责人死磕“拿放”动作，轮式机器人今年锁定百台出货",
+      "reads": 1820,
+      "completion": 0.2288,
+      "quadrant": "低阅高完",
+      "follows": 11
+    },
+    {
+      "title": "硬氪首发 | 前华为工程师创业，实现临时键合载板存量循环，龙头客户已验证",
+      "reads": 1637,
+      "completion": 0.1413,
+      "quadrant": "低阅低完",
+      "follows": 8
+    },
+    {
+      "title": "硬氪首发 | 牛津博士后跨界创业融资两轮，用光学重构机器人传感器",
+      "reads": 1306,
+      "completion": 0.1992,
+      "quadrant": "低阅低完",
+      "follows": 8
+    },
+    {
+      "title": "硬氪首发 | 电磁零部件厂商完成数千万元融资，产品已规模化上车",
+      "reads": 1220,
+      "completion": 0.1962,
+      "quadrant": "低阅低完",
+      "follows": 5
+    },
+    {
+      "title": "早期项目 | 字节、OPPO、一加三重背景产品人，将软硬一体写入底层，要让AI看懂世界",
+      "reads": 1095,
+      "completion": 0.2359,
+      "quadrant": "低阅高完",
+      "follows": 8
+    },
+    {
+      "title": "硬氪首发 | 领跑全彩AR微显示屏产品化落地，赛富乐斯完成3亿元C轮融资",
+      "reads": 1029,
+      "completion": 0.2205,
+      "quadrant": "低阅高完",
+      "follows": 11
+    },
+    {
+      "title": "最前线 | 远见智存发布HBM3/3e高带宽存储芯片，带宽迈入800GB/s级别",
+      "reads": 1008,
+      "completion": 0.3837,
+      "quadrant": "低阅高完",
+      "follows": 14
+    },
+    {
+      "title": "硬氪首发 | 钠电正极材料厂商完成数千万元融资，千吨级产能将进一步扩展",
+      "reads": 681,
+      "completion": 0.148,
+      "quadrant": "低阅低完",
+      "follows": 6
+    },
+    {
+      "title": "转发给你心里最优秀的人才！软硬件明星公司真诚招高手丨人才留言板④",
+      "reads": 307,
+      "completion": 0.2029,
+      "quadrant": "低阅低完",
+      "follows": 4
+    }
+  ],
+  "columns": [
+    {
+      "name": "最前线",
+      "count": 2,
+      "avg_reads": 16875,
+      "conv_rate": 0.0012
+    },
+    {
+      "name": "硬氪专访",
+      "count": 3,
+      "avg_reads": 4722,
+      "conv_rate": 0.0094
+    },
+    {
+      "name": "其他",
+      "count": 9,
+      "avg_reads": 4687,
+      "conv_rate": 0.0067
+    },
+    {
+      "name": "独家专访",
+      "count": 2,
+      "avg_reads": 4154,
+      "conv_rate": 0.0086
+    },
+    {
+      "name": "早期项目",
+      "count": 5,
+      "avg_reads": 4007,
+      "conv_rate": 0.0067
+    },
+    {
+      "name": "硬氪首发",
+      "count": 30,
+      "avg_reads": 3835,
+      "conv_rate": 0.0085
+    }
+  ],
+  "weekdays": [
+    {
+      "name": "周一",
+      "count": 7,
+      "avg_reads": 3402
+    },
+    {
+      "name": "周二",
+      "count": 8,
+      "avg_reads": 2498
+    },
+    {
+      "name": "周三",
+      "count": 7,
+      "avg_reads": 6134
+    },
+    {
+      "name": "周四",
+      "count": 9,
+      "avg_reads": 3775
+    },
+    {
+      "name": "周五",
+      "count": 7,
+      "avg_reads": 9158
+    },
+    {
+      "name": "周六",
+      "count": 7,
+      "avg_reads": 3961
+    },
+    {
+      "name": "周日",
+      "count": 6,
+      "avg_reads": 3493
+    }
+  ],
+  "thresholds": {
+    "median_reads": 3655,
+    "mean_completion": 0.2155
+  }
+};
+
+// === Tier Chart (Donut: outer=count, inner=reads) ===
+(function(){
+  const chart = echarts.init(document.getElementById('tier-chart'));
+  const tierColors = { '头部爆款':'#FF5B17','腰部优质':'#142850','中部一般':'#B8A98C','长尾内容':'#DAD3C1' };
+  const order = ['头部爆款','腰部优质','中部一般','长尾内容'];
+  const tiers = order.map(n => DATA.tiers.find(t=>t.name===n));
+  chart.setOption({
+    tooltip: {
+      trigger: 'item',
+      backgroundColor: '#161616',
+      borderWidth: 0,
+      textStyle: { color: '#fff', fontFamily: 'Noto Sans SC' },
+      formatter: function(p){
+        return `<b>${p.data.name}</b><br>${p.seriesName}<br>${p.data.value.toLocaleString()} (${p.percent}%)`;
+      }
+    },
+    legend: { show: false },
+    series: [
+      {
+        name: '篇数', type: 'pie',
+        radius: ['40%', '58%'],
+        center: ['50%', '50%'],
+        label: {
+          formatter: '{b}\n{d}%',
+          fontFamily: 'Noto Serif SC',
+          fontSize: 12, color: '#161616', lineHeight: 16
+        },
+        labelLine: { length: 12, length2: 14, lineStyle: { color: '#888'}},
+        data: tiers.map(t => ({name:t.name, value:t.count, itemStyle:{color: tierColors[t.name], borderColor:'#fff', borderWidth:2}}))
+      },
+      {
+        name: '阅读量', type: 'pie',
+        radius: ['0%', '36%'],
+        center: ['50%', '50%'],
+        label: { show: false },
+        data: tiers.map(t => ({name:t.name, value:t.reads, itemStyle:{color:tierColors[t.name], opacity:0.55, borderColor:'#fff', borderWidth:2}}))
+      }
+    ]
+  });
+  window.addEventListener('resize', () => chart.resize());
+})();
+
+// === Top 10 Table ===
+(function(){
+  const tbody = document.getElementById('top10-body');
+  DATA.top10.forEach((row, i) => {
+    const tr = document.createElement('tr');
+    const convClass = row.conv_rate >= 0.01 ? 'pct-good' : (row.conv_rate < 0.003 ? 'pct-bad' : '');
+    tr.innerHTML = `
+      <td class="rank">${String(i+1).padStart(2,'0')}</td>
+      <td class="title-cell">
+        <div class="t-main">${row.title}</div>
+        <div class="t-meta">2026-${row.date} · 关注 +${row.follows}</div>
+      </td>
+      <td class="num-col">${row.reads.toLocaleString()}</td>
+      <td class="num-col">${row.forwards.toLocaleString()}</td>
+      <td class="num-col">${(row.completion*100).toFixed(1)}%</td>
+      <td class="num-col ${convClass}">${(row.conv_rate*100).toFixed(2)}%</td>
+      <td class="num-col">${(row.fwd_rate*100).toFixed(1)}%</td>
+    `;
+    tbody.appendChild(tr);
+  });
+})();
+
+// === Quadrant Scatter ===
+(function(){
+  const chart = echarts.init(document.getElementById('scatter-chart'));
+  const colors = { '高阅高完':'#2d8a52', '高阅低完':'#d49a1a', '低阅高完':'#2858a8', '低阅低完':'#888780' };
+  const grouped = {};
+  DATA.scatter.forEach(d => {
+    if (!grouped[d.quadrant]) grouped[d.quadrant] = [];
+    grouped[d.quadrant].push([d.reads, d.completion*100, d.title, d.follows]);
+  });
+  const series = Object.entries(grouped).map(([name, data]) => ({
+    name, type: 'scatter', data,
+    symbolSize: function(val){ return Math.max(8, Math.min(28, Math.sqrt(val[3])*3)); },
+    itemStyle: { color: colors[name], opacity: 0.85, borderColor: '#fff', borderWidth: 1.5 }
+  }));
+  chart.setOption({
+    tooltip: {
+      trigger: 'item',
+      backgroundColor: '#161616',
+      borderWidth: 0,
+      textStyle: { color: '#fff', fontFamily: 'Noto Sans SC' },
+      formatter: function(p){
+        return `<b>${p.value[2]}</b><br>阅读量: ${p.value[0].toLocaleString()}<br>完读率: ${p.value[1].toFixed(1)}%<br>新增关注: ${p.value[3]}`;
+      }
+    },
+    grid: { left: 70, right: 30, top: 30, bottom: 50 },
+    xAxis: {
+      type: 'log', name: '阅读量（对数）', nameLocation: 'middle', nameGap: 32,
+      nameTextStyle: { fontFamily: 'JetBrains Mono', fontSize: 11, color: '#888'},
+      axisLine: { lineStyle: { color: '#161616'}},
+      splitLine: { show: true, lineStyle: { color: '#E8E3D6', type: 'dashed'}},
+      axisLabel: { fontFamily: 'JetBrains Mono', fontSize: 10}
+    },
+    yAxis: {
+      type: 'value', name: '完读率 (%)', nameLocation: 'middle', nameGap: 45,
+      nameTextStyle: { fontFamily: 'JetBrains Mono', fontSize: 11, color: '#888'},
+      axisLine: { lineStyle: { color: '#161616'}},
+      splitLine: { show: true, lineStyle: { color: '#E8E3D6', type: 'dashed'}},
+      axisLabel: { fontFamily: 'JetBrains Mono', fontSize: 10, formatter: '{value}%'}
+    },
+    series: [
+      ...series,
+      {
+        type: 'line', markLine: {
+          silent: true, symbol: 'none',
+          lineStyle: { color: '#FF5B17', type: 'solid', width: 1.5, opacity: 0.6},
+          label: { color: '#FF5B17', fontSize: 10, fontFamily: 'JetBrains Mono'},
+          data: [
+            { xAxis: DATA.thresholds.median_reads, label: { formatter: '中位数 3,655', position: 'end'}},
+            { yAxis: DATA.thresholds.mean_completion*100, label: { formatter: '均值 21.6%', position: 'end'}}
+          ]
+        }
+      }
+    ],
+    legend: {
+      bottom: 6, left: 'center', icon: 'circle',
+      textStyle: { fontFamily: 'Noto Sans SC', fontSize: 12 }
+    }
+  });
+  window.addEventListener('resize', () => chart.resize());
+})();
+
+// === Column Chart ===
+(function(){
+  const chart = echarts.init(document.getElementById('column-chart'));
+  const sorted = [...DATA.columns].sort((a,b) => a.avg_reads - b.avg_reads);
+  chart.setOption({
+    tooltip: {
+      trigger: 'axis', axisPointer: { type: 'shadow'},
+      backgroundColor: '#161616', borderWidth: 0,
+      textStyle: { color: '#fff', fontFamily: 'Noto Sans SC'},
+      formatter: function(params){
+        const p = params[0];
+        const item = sorted[p.dataIndex];
+        return `<b>${item.name}</b><br>篇数: ${item.count}<br>平均阅读: ${item.avg_reads.toLocaleString()}<br>转化率: ${(item.conv_rate*100).toFixed(2)}%`;
+      }
+    },
+    grid: { left: 90, right: 60, top: 16, bottom: 30 },
+    xAxis: {
+      type: 'value',
+      axisLine: { lineStyle: { color: '#161616'}},
+      splitLine: { show: true, lineStyle: { color: '#E8E3D6', type: 'dashed'}},
+      axisLabel: { fontFamily: 'JetBrains Mono', fontSize: 10, formatter: function(v){return (v/1000)+'k';}}
+    },
+    yAxis: {
+      type: 'category', data: sorted.map(c => c.name),
+      axisLine: { lineStyle: { color: '#161616'}},
+      axisTick: { show: false },
+      axisLabel: { fontFamily: 'Noto Serif SC', fontSize: 13, fontWeight: 700, color: '#161616'}
+    },
+    series: [{
+      type: 'bar', data: sorted.map(c => ({
+        value: c.avg_reads,
+        itemStyle: {
+          // color intensity reflects conversion rate
+          color: `rgba(255, 91, 23, ${0.3 + Math.min(c.conv_rate*70, 0.7)})`
+        }
+      })),
+      barWidth: 22,
+      label: {
+        show: true, position: 'right',
+        formatter: function(p){ return p.value.toLocaleString();},
+        fontFamily: 'JetBrains Mono', fontSize: 11, color: '#161616', fontWeight: 700
+      }
+    }]
+  });
+  window.addEventListener('resize', () => chart.resize());
+})();
+
+// === Weekday Chart ===
+(function(){
+  const chart = echarts.init(document.getElementById('weekday-chart'));
+  chart.setOption({
+    tooltip: {
+      trigger: 'axis', axisPointer: { type: 'shadow'},
+      backgroundColor: '#161616', borderWidth: 0,
+      textStyle: { color: '#fff', fontFamily: 'Noto Sans SC'},
+      formatter: function(params){
+        const p = params[0];
+        const item = DATA.weekdays[p.dataIndex];
+        return `<b>${item.name}</b><br>发文 ${item.count} 篇<br>平均阅读: ${item.avg_reads.toLocaleString()}`;
+      }
+    },
+    grid: { left: 50, right: 30, top: 30, bottom: 40 },
+    xAxis: {
+      type: 'category',
+      data: DATA.weekdays.map(d => d.name),
+      axisLine: { lineStyle: { color: '#161616'}},
+      axisTick: { show: false },
+      axisLabel: { fontFamily: 'Noto Serif SC', fontSize: 14, fontWeight: 700, color: '#161616', margin: 14}
+    },
+    yAxis: {
+      type: 'value', name: '平均阅读量', nameLocation: 'middle', nameGap: 38,
+      nameTextStyle: { fontFamily: 'JetBrains Mono', fontSize: 11, color: '#888'},
+      axisLine: { lineStyle: { color: '#161616'}},
+      splitLine: { show: true, lineStyle: { color: '#E8E3D6', type: 'dashed'}},
+      axisLabel: { fontFamily: 'JetBrains Mono', fontSize: 10, formatter: function(v){return (v/1000).toFixed(0)+'k';}}
+    },
+    series: [{
+      type: 'bar', barWidth: 36,
+      data: DATA.weekdays.map(d => {
+        // peak day in orange, others in dark navy
+        const max = Math.max(...DATA.weekdays.map(x=>x.avg_reads));
+        return { value: d.avg_reads, itemStyle: { color: d.avg_reads === max ? '#FF5B17' : '#142850'}};
+      }),
+      label: {
+        show: true, position: 'top',
+        formatter: function(p){ return p.value.toLocaleString();},
+        fontFamily: 'JetBrains Mono', fontSize: 11, color: '#161616', fontWeight: 700
+      }
+    }]
+  });
+  window.addEventListener('resize', () => chart.resize());
+})();
+
+const EXTRA = {
+  "low_read": {
+    "threshold_low": 2520,
+    "threshold_critical": 1260,
+    "count_critical": 6,
+    "count_warning": 8,
+    "tag_freq": [
+      {
+        "tag": "标题缺具体数字",
+        "count": 11
+      },
+      {
+        "tag": "标题缺名企名校背书",
+        "count": 10
+      },
+      {
+        "tag": "选题或内容问题",
+        "count": 9
+      },
+      {
+        "tag": "栏目内排名垫底",
+        "count": 9
+      },
+      {
+        "tag": "内容OK·标题或分发问题",
+        "count": 5
+      },
+      {
+        "tag": "周二发布·流量低谷",
+        "count": 4
+      },
+      {
+        "tag": "标题过短",
+        "count": 1
+      },
+      {
+        "tag": "转化率严重不达标",
+        "count": 1
+      }
+    ],
+    "articles": [
+      {
+        "title": "转发给你心里最优秀的人才！软硬件明星公司真诚招高手丨人才留言板④",
+        "date": "04-12",
+        "reads": 307,
+        "completion": 0.2029,
+        "follows": 4,
+        "severity": "严重",
+        "tags": [
+          "选题或内容问题",
+          "标题缺具体数字",
+          "标题缺名企名校背书",
+          "标题过短"
+        ]
+      },
+      {
+        "title": "硬氪首发 | 钠电正极材料厂商完成数千万元融资，千吨级产能将进一步扩展",
+        "date": "04-04",
+        "reads": 681,
+        "completion": 0.148,
+        "follows": 6,
+        "severity": "严重",
+        "tags": [
+          "选题或内容问题",
+          "标题缺具体数字",
+          "标题缺名企名校背书",
+          "栏目内偏低"
+        ]
+      },
+      {
+        "title": "最前线 | 远见智存发布HBM3/3e高带宽存储芯片，带宽迈入800GB/s级别",
+        "date": "04-14",
+        "reads": 1008,
+        "completion": 0.3837,
+        "follows": 14,
+        "severity": "严重",
+        "tags": [
+          "内容OK·标题或分发问题",
+          "标题缺名企名校背书",
+          "周二发布·流量低谷",
+          "栏目内偏低"
+        ]
+      },
+      {
+        "title": "硬氪首发 | 领跑全彩AR微显示屏产品化落地，赛富乐斯完成3亿元C轮融资",
+        "date": "04-07",
+        "reads": 1029,
+        "completion": 0.2205,
+        "follows": 11,
+        "severity": "严重",
+        "tags": [
+          "内容OK·标题或分发问题",
+          "标题缺名企名校背书",
+          "周二发布·流量低谷",
+          "栏目内偏低"
+        ]
+      },
+      {
+        "title": "早期项目 | 字节、OPPO、一加三重背景产品人，将软硬一体写入底层，要让AI看懂世界",
+        "date": "04-10",
+        "reads": 1095,
+        "completion": 0.2359,
+        "follows": 8,
+        "severity": "严重",
+        "tags": [
+          "内容OK·标题或分发问题",
+          "标题缺具体数字",
+          "栏目内偏低"
+        ]
+      },
+      {
+        "title": "硬氪首发 | 电磁零部件厂商完成数千万元融资，产品已规模化上车",
+        "date": "04-23",
+        "reads": 1220,
+        "completion": 0.1962,
+        "follows": 5,
+        "severity": "严重",
+        "tags": [
+          "选题或内容问题",
+          "标题缺具体数字",
+          "标题缺名企名校背书",
+          "栏目内偏低"
+        ]
+      },
+      {
+        "title": "硬氪首发 | 牛津博士后跨界创业融资两轮，用光学重构机器人传感器",
+        "date": "04-09",
+        "reads": 1306,
+        "completion": 0.1992,
+        "follows": 8,
+        "severity": "预警",
+        "tags": [
+          "选题或内容问题",
+          "标题缺具体数字",
+          "标题缺名企名校背书",
+          "栏目内偏低"
+        ]
+      },
+      {
+        "title": "硬氪首发 | 前华为工程师创业，实现临时键合载板存量循环，龙头客户已验证",
+        "date": "04-19",
+        "reads": 1637,
+        "completion": 0.1413,
+        "follows": 8,
+        "severity": "预警",
+        "tags": [
+          "选题或内容问题",
+          "标题缺具体数字",
+          "栏目内偏低"
+        ]
+      },
+      {
+        "title": "早期项目 | 前地平线产品负责人死磕“拿放”动作，轮式机器人今年锁定百台出货",
+        "date": "04-27",
+        "reads": 1820,
+        "completion": 0.2288,
+        "follows": 11,
+        "severity": "预警",
+        "tags": [
+          "内容OK·标题或分发问题",
+          "标题缺具体数字",
+          "栏目内偏低"
+        ]
+      },
+      {
+        "title": "硬氪首发 | 韩国现代、微光创投押注焊接机器人，营收预计破数亿，拿下船厂数千万订单",
+        "date": "04-28",
+        "reads": 2003,
+        "completion": 0.2388,
+        "follows": 14,
+        "severity": "预警",
+        "tags": [
+          "内容OK·标题或分发问题",
+          "标题缺具体数字",
+          "标题缺名企名校背书",
+          "周二发布·流量低谷"
+        ]
+      },
+      {
+        "title": "硬氪首发 | 打破日本工业镜头垄断，松山湖团队融资数千万",
+        "date": "04-11",
+        "reads": 2245,
+        "completion": 0.1558,
+        "follows": 14,
+        "severity": "预警",
+        "tags": [
+          "选题或内容问题",
+          "标题缺具体数字",
+          "标题缺名企名校背书"
+        ]
+      },
+      {
+        "title": "硬氪首发 | 高端智能投影品牌获近亿元B轮融资，新品拿下近2000万美金众筹",
+        "date": "04-05",
+        "reads": 2315,
+        "completion": 0.1818,
+        "follows": 16,
+        "severity": "预警",
+        "tags": [
+          "选题或内容问题",
+          "标题缺名企名校背书"
+        ]
+      },
+      {
+        "title": "硬氪首发 | 清华系芯片企业再获数千万融资，要以新技术突破AI算力瓶颈",
+        "date": "04-30",
+        "reads": 2344,
+        "completion": 0.1032,
+        "follows": 5,
+        "severity": "预警",
+        "tags": [
+          "选题或内容问题",
+          "标题缺具体数字",
+          "转化率严重不达标"
+        ]
+      },
+      {
+        "title": "硬氪专访 | 前迪士尼工程师和MJ联创，要做一款“会呼吸”的DIY仿生机器人",
+        "date": "04-07",
+        "reads": 2346,
+        "completion": 0.1453,
+        "follows": 24,
+        "severity": "预警",
+        "tags": [
+          "选题或内容问题",
+          "标题缺具体数字",
+          "标题缺名企名校背书",
+          "周二发布·流量低谷",
+          "栏目内偏低"
+        ]
+      }
+    ],
+    "tag_articles": {
+      "选题或内容问题": [
+        "人才留言板④（307）",
+        "钠电正极材料厂商完成数千万元融资，千吨级产能将进一步扩展（681）",
+        "电磁零部件厂商完成数千万元融资，产品已规模化上车（1220）",
+        "牛津博士后跨界创业融资两轮，用光学重构机器人传感器（1306）",
+        "前华为工程师创业，实现临时键合载板存量循环，龙头客户已…（1637）",
+        "打破日本工业镜头垄断，松山湖团队融资数千万（2245）",
+        "高端智能投影品牌获近亿元B轮融资，新品拿下近2000万…（2315）",
+        "清华系芯片企业再获数千万融资，要以新技术突破AI算力瓶颈（2344）",
+        "前迪士尼工程师和MJ联创，要做一款“会呼吸”的DIY仿…（2346）"
+      ],
+      "标题缺具体数字": [
+        "人才留言板④（307）",
+        "钠电正极材料厂商完成数千万元融资，千吨级产能将进一步扩展（681）",
+        "字节、OPPO、一加三重背景产品人，将软硬一体写入底层…（1095）",
+        "电磁零部件厂商完成数千万元融资，产品已规模化上车（1220）",
+        "牛津博士后跨界创业融资两轮，用光学重构机器人传感器（1306）",
+        "前华为工程师创业，实现临时键合载板存量循环，龙头客户已…（1637）",
+        "前地平线产品负责人死磕“拿放”动作，轮式机器人今年锁定…（1820）",
+        "韩国现代、微光创投押注焊接机器人，营收预计破数亿，拿下…（2003）",
+        "打破日本工业镜头垄断，松山湖团队融资数千万（2245）",
+        "清华系芯片企业再获数千万融资，要以新技术突破AI算力瓶颈（2344）",
+        "前迪士尼工程师和MJ联创，要做一款“会呼吸”的DIY仿…（2346）"
+      ],
+      "标题缺名企名校背书": [
+        "人才留言板④（307）",
+        "钠电正极材料厂商完成数千万元融资，千吨级产能将进一步扩展（681）",
+        "远见智存发布HBM3/3e高带宽存储芯片，带宽迈入80…（1008）",
+        "领跑全彩AR微显示屏产品化落地，赛富乐斯完成3亿元C轮…（1029）",
+        "电磁零部件厂商完成数千万元融资，产品已规模化上车（1220）",
+        "牛津博士后跨界创业融资两轮，用光学重构机器人传感器（1306）",
+        "韩国现代、微光创投押注焊接机器人，营收预计破数亿，拿下…（2003）",
+        "打破日本工业镜头垄断，松山湖团队融资数千万（2245）",
+        "高端智能投影品牌获近亿元B轮融资，新品拿下近2000万…（2315）",
+        "前迪士尼工程师和MJ联创，要做一款“会呼吸”的DIY仿…（2346）"
+      ],
+      "标题过短": [
+        "人才留言板④（307）"
+      ],
+      "栏目内排名垫底": [
+        "钠电正极材料厂商完成数千万元融资，千吨级产能将进一步扩展（681）",
+        "远见智存发布HBM3/3e高带宽存储芯片，带宽迈入80…（1008）",
+        "领跑全彩AR微显示屏产品化落地，赛富乐斯完成3亿元C轮…（1029）",
+        "字节、OPPO、一加三重背景产品人，将软硬一体写入底层…（1095）",
+        "电磁零部件厂商完成数千万元融资，产品已规模化上车（1220）",
+        "牛津博士后跨界创业融资两轮，用光学重构机器人传感器（1306）",
+        "前华为工程师创业，实现临时键合载板存量循环，龙头客户已…（1637）",
+        "前地平线产品负责人死磕“拿放”动作，轮式机器人今年锁定…（1820）",
+        "前迪士尼工程师和MJ联创，要做一款“会呼吸”的DIY仿…（2346）"
+      ],
+      "内容OK·标题或分发问题": [
+        "远见智存发布HBM3/3e高带宽存储芯片，带宽迈入80…（1008）",
+        "领跑全彩AR微显示屏产品化落地，赛富乐斯完成3亿元C轮…（1029）",
+        "字节、OPPO、一加三重背景产品人，将软硬一体写入底层…（1095）",
+        "前地平线产品负责人死磕“拿放”动作，轮式机器人今年锁定…（1820）",
+        "韩国现代、微光创投押注焊接机器人，营收预计破数亿，拿下…（2003）"
+      ],
+      "周二发布·流量低谷": [
+        "远见智存发布HBM3/3e高带宽存储芯片，带宽迈入80…（1008）",
+        "领跑全彩AR微显示屏产品化落地，赛富乐斯完成3亿元C轮…（1029）",
+        "韩国现代、微光创投押注焊接机器人，营收预计破数亿，拿下…（2003）",
+        "前迪士尼工程师和MJ联创，要做一款“会呼吸”的DIY仿…（2346）"
+      ],
+      "转化率严重不达标": [
+        "清华系芯片企业再获数千万融资，要以新技术突破AI算力瓶颈（2344）"
+      ]
+    }
+  },
+  "title_features": {
+    "length_buckets": [
+      {
+        "bucket": "极短(<20)",
+        "count": 1,
+        "avg_reads": 307
+      },
+      {
+        "bucket": "短(20-24)",
+        "count": 6,
+        "avg_reads": 4381
+      },
+      {
+        "bucket": "中(25-29)",
+        "count": 16,
+        "avg_reads": 5235
+      },
+      {
+        "bucket": "长(30-34)",
+        "count": 23,
+        "avg_reads": 4293
+      },
+      {
+        "bucket": "极长(≥35)",
+        "count": 5,
+        "avg_reads": 4883
+      }
+    ],
+    "binary": [
+      {
+        "feature": "含数字",
+        "yes_avg": 6422.0,
+        "no_avg": 3573.0,
+        "yes_n": 18,
+        "no_n": 33,
+        "lift_pct": 79.7
+      },
+      {
+        "feature": "含名企名校",
+        "yes_avg": 6180.0,
+        "no_avg": 3156.0,
+        "yes_n": 24,
+        "no_n": 27,
+        "lift_pct": 95.8
+      },
+      {
+        "feature": "含融资金额",
+        "yes_avg": 3803.0,
+        "no_avg": 5039.0,
+        "yes_n": 19,
+        "no_n": 32,
+        "lift_pct": -24.5
+      },
+      {
+        "feature": "含问感叹号",
+        "yes_avg": 3780.0,
+        "no_avg": 4611.0,
+        "yes_n": 2,
+        "no_n": 49,
+        "lift_pct": -18.0
+      }
+    ]
+  },
+  "conversion_top": {
+    "min_reads": 945,
+    "by_rate": [
+      {
+        "title": "硬氪首发 | 清华系团队研发矿石AI智能分选机，完成近2亿元C轮融资",
+        "date": "04-05",
+        "reads": 6204,
+        "follows": 92,
+        "rate": 0.01483,
+        "completion": 0.2593
+      },
+      {
+        "title": "硬氪首发 | 宾大00后团队创业高尔夫AI Agent硬件，获锦秋基金数千万天使轮投资",
+        "date": "04-01",
+        "reads": 8234,
+        "follows": 120,
+        "rate": 0.01454,
+        "completion": 0.25
+      },
+      {
+        "title": "最前线 | 远见智存发布HBM3/3e高带宽存储芯片，带宽迈入800GB/s级别",
+        "date": "04-14",
+        "reads": 1008,
+        "follows": 14,
+        "rate": 0.01438,
+        "completion": 0.3837
+      },
+      {
+        "title": "硬氪首发 | 00后上交医学博士做了款可穿戴止鼾设备，获得顺为独家投资",
+        "date": "04-03",
+        "reads": 5174,
+        "follows": 71,
+        "rate": 0.01376,
+        "completion": 0.4471
+      },
+      {
+        "title": "硬氪首发 | 00后交大博士做仿生飞行机器人，获启高、奇绩创坛、交大母基金等投资",
+        "date": "04-02",
+        "reads": 4920,
+        "follows": 67,
+        "rate": 0.0137,
+        "completion": 0.3202
+      },
+      {
+        "title": "硬氪专访 | 前小米高管王腾的下一站：从睡眠入手，抓住AI硬件十年一遇的创业窗口",
+        "date": "04-09",
+        "reads": 7760,
+        "follows": 88,
+        "rate": 0.01137,
+        "completion": 0.1678
+      },
+      {
+        "title": "独家专访 | 阿里押注，一年融资12亿，诺瓦聚变创始人说商业化到了最后100米",
+        "date": "04-15",
+        "reads": 3732,
+        "follows": 42,
+        "rate": 0.01114,
+        "completion": 0.1408
+      },
+      {
+        "title": "硬氪首发 | 领跑全彩AR微显示屏产品化落地，赛富乐斯完成3亿元C轮融资",
+        "date": "04-07",
+        "reads": 1029,
+        "follows": 11,
+        "rate": 0.01102,
+        "completion": 0.2205
+      },
+      {
+        "title": "众筹300万美元的Agent盒子，想彻底解决你的算力焦虑",
+        "date": "04-06",
+        "reads": 3044,
+        "follows": 33,
+        "rate": 0.01076,
+        "completion": 0.2283
+      },
+      {
+        "title": "专访Eight Sleep CTO：被马斯克们买爆的AI床垫，进中国先砍一刀订阅费",
+        "date": "04-21",
+        "reads": 3005,
+        "follows": 32,
+        "rate": 0.01069,
+        "completion": 0.1428
+      }
+    ],
+    "by_abs": [
+      {
+        "title": "硬氪首发 | 宾大00后团队创业高尔夫AI Agent硬件，获锦秋基金数千万天使轮投资",
+        "date": "04-01",
+        "reads": 8234,
+        "follows": 120,
+        "rate": 0.01454,
+        "completion": 0.25
+      },
+      {
+        "title": "产品观察 | 追觅入局智能床垫赛道，3个月公司估值10亿",
+        "date": "04-08",
+        "reads": 11322,
+        "follows": 107,
+        "rate": 0.00946,
+        "completion": 0.2856
+      },
+      {
+        "title": "硬氪首发 | 清华系团队研发矿石AI智能分选机，完成近2亿元C轮融资",
+        "date": "04-05",
+        "reads": 6204,
+        "follows": 92,
+        "rate": 0.01483,
+        "completion": 0.2593
+      },
+      {
+        "title": "硬氪专访 | 前小米高管王腾的下一站：从睡眠入手，抓住AI硬件十年一遇的创业窗口",
+        "date": "04-09",
+        "reads": 7760,
+        "follows": 88,
+        "rate": 0.01137,
+        "completion": 0.1678
+      },
+      {
+        "title": "硬氪独家 | 博裕、经纬、顺为等投资前新石器COO超亿元，押注AI超便携电子纸",
+        "date": "04-24",
+        "reads": 9114,
+        "follows": 72,
+        "rate": 0.00788,
+        "completion": 0.238
+      },
+      {
+        "title": "硬氪首发 | 00后上交医学博士做了款可穿戴止鼾设备，获得顺为独家投资",
+        "date": "04-03",
+        "reads": 5174,
+        "follows": 71,
+        "rate": 0.01376,
+        "completion": 0.4471
+      },
+      {
+        "title": "硬氪首发 | 00后交大博士做仿生飞行机器人，获启高、奇绩创坛、交大母基金等投资",
+        "date": "04-02",
+        "reads": 4920,
+        "follows": 67,
+        "rate": 0.0137,
+        "completion": 0.3202
+      },
+      {
+        "title": "硬氪首发 | 华为具身智能“1号员工”周顺波创业，获高瓴、五源投资，聚焦家庭具身智能",
+        "date": "04-22",
+        "reads": 9165,
+        "follows": 66,
+        "rate": 0.00715,
+        "completion": 0.1469
+      },
+      {
+        "title": "硬氪首发 | 航空工业老兵带队，eVTOL整机研发企业一年拿下四轮融资",
+        "date": "04-18",
+        "reads": 7367,
+        "follows": 63,
+        "rate": 0.00855,
+        "completion": 0.2102
+      },
+      {
+        "title": "硬氪首发｜港中文博士和前大疆智能制造负责人创业，要做AI时代的“个性化乐高”",
+        "date": "04-13",
+        "reads": 5932,
+        "follows": 52,
+        "rate": 0.00871,
+        "completion": 0.2369
+      }
+    ]
+  },
+  "baselines": {
+    "mean_reads": 4578.0,
+    "mean_completion": 0.2155,
+    "mean_conv": 0.00704
+  }
+};
+
+// === Low-read: problem tag chart ===
+(function(){
+  const chart = echarts.init(document.getElementById('problem-tag-chart'));
+  const tags = [...EXTRA.low_read.tag_freq].sort((a,b) => a.count - b.count);
+  const tagArticles = EXTRA.low_read.tag_articles || {};
+  chart.setOption({
+    tooltip: {
+      trigger: 'axis', axisPointer: { type: 'shadow'},
+      backgroundColor: '#161616', borderWidth: 0,
+      textStyle: { color: '#fff', fontFamily: 'Noto Sans SC' },
+      confine: true,
+      extraCssText: 'max-width: 420px; white-space: normal;',
+      formatter: function(params){
+        const p = params[0];
+        const tagName = tags[p.dataIndex].tag;
+        const arts = tagArticles[tagName] || [];
+        let html = `<div style="font-weight:700;font-size:14px;margin-bottom:8px;border-bottom:1px solid #444;padding-bottom:6px;">${tagName} · ${p.value}篇</div>`;
+        arts.forEach((a, i) => {
+          html += `<div style="font-size:12px;line-height:1.7;color:#ddd;padding:1px 0;">`
+               + `<span style="color:#FF5B17;font-family:'JetBrains Mono',monospace;margin-right:6px;">${String(i+1).padStart(2,'0')}</span>`
+               + a + `</div>`;
+        });
+        return html;
+      }
+    },
+    grid: { left: 160, right: 60, top: 12, bottom: 28 },
+    xAxis: {
+      type: 'value',
+      max: 14,
+      axisLine: { lineStyle: { color: '#161616'}},
+      splitLine: { show: true, lineStyle: { color: '#E8E3D6', type: 'dashed'}},
+      axisLabel: { fontFamily: 'JetBrains Mono', fontSize: 10, formatter: function(v){return v + '篇';}}
+    },
+    yAxis: {
+      type: 'category',
+      data: tags.map(t => t.tag),
+      axisLine: { lineStyle: { color: '#161616'}},
+      axisTick: { show: false },
+      axisLabel: { fontFamily: 'Noto Sans SC', fontSize: 12, color: '#161616', fontWeight: 500}
+    },
+    series: [{
+      type: 'bar',
+      data: tags.map(t => ({
+        value: t.count,
+        itemStyle: { color: t.count >= 9 ? '#c84545' : (t.count >= 5 ? '#d49a1a' : '#888780')}
+      })),
+      barWidth: 18,
+      label: {
+        show: true, position: 'right',
+        formatter: function(p){ return p.value + '篇 (' + Math.round(p.value/14*100) + '%)';},
+        fontFamily: 'JetBrains Mono', fontSize: 11, color: '#161616', fontWeight: 700
+      }
+    }]
+  });
+  window.addEventListener('resize', () => chart.resize());
+})();
+
+// === Low-read: detail table ===
+(function(){
+  const tbody = document.getElementById('lowread-body');
+  EXTRA.low_read.articles.forEach(a => {
+    const tr = document.createElement('tr');
+    const sevClass = a.severity === '严重' ? 'critical' : 'warning';
+    const chipsHtml = a.tags.map(t => {
+      let cls = 'chip';
+      if (t.includes('严重不达标') || t.includes('选题或内容问题')) cls = 'chip danger';
+      else if (t.includes('周二') || t.includes('过长') || t.includes('过短') || t.includes('栏目内偏低')) cls = 'chip warn';
+      return `<span class="${cls}">${t}</span>`;
+    }).join('');
+    tr.innerHTML = `
+      <td><span class="sev-badge ${sevClass}">${a.severity}</span></td>
+      <td><div class="lowread-title">${a.title}</div><div style="font-size:11px;color:var(--text-soft);font-family:'JetBrains Mono',monospace;margin-top:3px;">2026-${a.date} · 关注 +${a.follows}</div></td>
+      <td class="num-col">${a.reads.toLocaleString()}</td>
+      <td class="num-col">${(a.completion*100).toFixed(1)}%</td>
+      <td><div class="tag-chips">${chipsHtml}</div></td>
+    `;
+    tbody.appendChild(tr);
+  });
+})();
+
+// === Title features: length chart ===
+(function(){
+  const chart = echarts.init(document.getElementById('length-chart'));
+  const data = EXTRA.title_features.length_buckets;
+  chart.setOption({
+    tooltip: {
+      trigger: 'axis', axisPointer: { type: 'shadow' },
+      backgroundColor: '#161616', borderWidth: 0,
+      textStyle: { color: '#fff', fontFamily: 'Noto Sans SC' },
+      formatter: function(params){
+        const p = params[0];
+        const item = data[p.dataIndex];
+        return `<b>${item.bucket}</b><br>样本: ${item.count} 篇<br>平均阅读: ${item.avg_reads.toLocaleString()}`;
+      }
+    },
+    grid: { left: 56, right: 30, top: 30, bottom: 50 },
+    xAxis: {
+      type: 'category',
+      data: data.map(d => d.bucket),
+      axisLine: { lineStyle: { color: '#161616'}},
+      axisTick: { show: false },
+      axisLabel: { fontFamily: 'Noto Sans SC', fontSize: 11, color: '#161616', interval: 0,
+        formatter: function(v){ return v.replace('(','\n('); }
+      }
+    },
+    yAxis: {
+      type: 'value',
+      axisLine: { lineStyle: { color: '#161616'}},
+      splitLine: { show: true, lineStyle: { color: '#E8E3D6', type: 'dashed'}},
+      axisLabel: { fontFamily: 'JetBrains Mono', fontSize: 10, formatter: function(v){return (v/1000).toFixed(0)+'k';}}
+    },
+    series: [{
+      type: 'bar',
+      barWidth: 36,
+      data: data.map(d => {
+        const max = Math.max(...data.map(x => x.avg_reads));
+        return { value: d.avg_reads, itemStyle: { color: d.avg_reads === max ? '#FF5B17' : '#142850'}};
+      }),
+      label: {
+        show: true, position: 'top',
+        formatter: function(p){ return p.value.toLocaleString();},
+        fontFamily: 'JetBrains Mono', fontSize: 11, color: '#161616', fontWeight: 700
+      }
+    }]
+  });
+  window.addEventListener('resize', () => chart.resize());
+})();
+
+// === Title features: binary feature bars ===
+(function(){
+  const FEAT_LABELS = {
+    '含数字': '含数字',
+    '含名企名校': '含名企/名校词',
+    '含强信号词': '含"独家/重磅"等',
+    '含融资金额': '含融资金额',
+    '含问感叹号': '含问号/感叹号'
+  };
+  const container = document.getElementById('feat-bars');
+  const data = EXTRA.title_features.binary;
+  // 找到全部组合中的最大值用于归一
+  const maxVal = Math.max(...data.flatMap(d => [d.yes_avg, d.no_avg]));
+
+  data.forEach(f => {
+    const liftClass = f.lift_pct > 0 ? 'positive' : 'negative';
+    const yesPct = (f.yes_avg / maxVal) * 50; // 占左/右半各50%
+    const noPct = (f.no_avg / maxVal) * 50;
+    const div = document.createElement('div');
+    div.className = 'feat-bar-row';
+    div.innerHTML = `
+      <div class="feat-bar-head">
+        <span class="feat-bar-name">${FEAT_LABELS[f.feature] || f.feature}</span>
+        <span class="feat-bar-lift ${liftClass}">${f.lift_pct > 0 ? '+' : ''}${f.lift_pct.toFixed(1)}%</span>
+      </div>
+      <div class="feat-bar-track">
+        <div class="feat-bar-fill-no" style="width:${noPct}%;"></div>
+        <div class="feat-bar-fill-yes" style="width:${yesPct}%;"></div>
+      </div>
+      <div class="feat-bar-axis">
+        <span>不含: ${f.no_avg.toLocaleString()} (${f.no_n}篇)</span>
+        <span>← 0 →</span>
+        <span>含: ${f.yes_avg.toLocaleString()} (${f.yes_n}篇)</span>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+})();
+
+// === Conversion: tabs + tables ===
+(function(){
+  // tabs
+  document.querySelectorAll('.conv-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.conv-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.conv-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.dataset.target === 'rate' ? 'conv-rate' : 'conv-abs';
+      document.getElementById(target).classList.add('active');
+    });
+  });
+
+  // populate tables
+  function fillTable(tbody, list, mode) {
+    list.forEach((r, i) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="rank">${String(i+1).padStart(2,'0')}</td>
+        <td><div style="font-size:13.5px;line-height:1.4;color:var(--text);">${r.title}</div>
+            <div style="font-size:11px;color:var(--text-soft);margin-top:3px;font-family:'JetBrains Mono',monospace;">2026-${r.date}</div></td>
+        <td class="num-col">${r.reads.toLocaleString()}</td>
+        <td class="num-col" style="color:#FF5B17;font-weight:700;">+${r.follows}</td>
+        <td class="num-col hl-rate">${(r.rate*100).toFixed(2)}%</td>
+        <td class="num-col">${(r.completion*100).toFixed(1)}%</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+  fillTable(document.getElementById('conv-rate-body'), EXTRA.conversion_top.by_rate, 'rate');
+  fillTable(document.getElementById('conv-abs-body'), EXTRA.conversion_top.by_abs, 'abs');
+})();
+
+// === Conversion shock: rank shifts for read-Top10 ===
+(function(){
+  // We need to compute this from DATA.top10 (read-top10) cross-referenced with EXTRA.conversion data
+  // We have EXTRA.conversion_top.by_rate (top 10 by rate). To find positions for read-top10 we need full ranking.
+  // Easier: compute from DATA.scatter using same logic.
+  const MIN = EXTRA.conversion_top.min_reads;
+  const all = DATA.scatter.filter(s => s.reads >= MIN).map(s => ({
+    title: s.title, reads: s.reads, follows: s.follows,
+    rate: s.follows / s.reads
+  })).sort((a,b) => b.rate - a.rate);
+
+  // Build conv rank lookup
+  const convRank = {};
+  all.forEach((a, i) => convRank[a.title] = i + 1);
+
+  const readTop10 = [...DATA.scatter].sort((a,b) => b.reads - a.reads).slice(0, 10);
+
+  const grid = document.getElementById('shift-grid');
+  readTop10.forEach((r, i) => {
+    const cRank = convRank[r.title] || '—';
+    const shortTitle = r.title.length > 36 ? r.title.slice(0, 36) + '…' : r.title;
+    let convClass = 'conv-good';
+    let convNote = '保持优秀';
+    if (typeof cRank === 'number') {
+      if (cRank > 30) { convClass = 'conv-bad'; convNote = '过路流量·获客差'; }
+      else if (cRank > 15) { convClass = ''; convNote = '中规中矩'; }
+      else if (cRank > 5) { convClass = 'conv-good'; convNote = '中上水平'; }
+      else { convClass = 'conv-good'; convNote = '拉新强者'; }
+    }
+    const row = document.createElement('div');
+    row.className = 'shift-row';
+    row.innerHTML = `
+      <div><span class="shift-rank read">阅读 #${String(i+1).padStart(2,'0')}</span> <span class="shift-title" style="margin-left:14px;">${shortTitle}</span></div>
+      <div class="shift-arrow">→</div>
+      <div><span class="shift-rank ${convClass}">转化 #${String(cRank).padStart(2,'0')}</span> <span class="shift-tail">${convNote}</span></div>
+    `;
+    grid.appendChild(row);
+  });
+})();
+
+</script>
+</body>
+</html>
