@@ -63,7 +63,7 @@
         </div>
         <div class="hero-media">
           <figure class="portrait-frame">
-            <img src="${esc(meta.portrait)}" alt="${esc(meta.portraitAlt || meta.author)}" />
+            <img src="${esc(meta.portrait)}" alt="${esc(meta.portraitAlt || meta.author)}" fetchpriority="high" decoding="async" />
           </figure>
         </div>
       </div>
@@ -188,9 +188,9 @@
   function articleCardHtml(item, isNavy) {
     const imgStyle = item.objectPosition ? ` style="object-position: ${esc(item.objectPosition)}"` : "";
     const mediaInner = item.poster
-      ? `<img class="poster-bg" src="${esc(item.image)}" alt="" aria-hidden="true" loading="lazy" />
-          <img class="poster-fg" src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy" />`
-      : `<img src="${esc(item.image)}" alt="${esc(item.title)}"${imgStyle} loading="lazy" />`;
+      ? `<img class="poster-bg" src="${esc(item.image)}" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+          <img class="poster-fg" src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy" decoding="async" />`
+      : `<img src="${esc(item.image)}" alt="${esc(item.title)}"${imgStyle} loading="lazy" decoding="async" />`;
 
     return `
       <article class="article-card ${isNavy ? "is-navy" : ""}">
@@ -269,11 +269,11 @@
             <div class="phone-screen">
               <video
                 class="managed-video auto-play-video"
-                src="${esc(item.video)}"
+                data-src="${esc(item.video)}"
                 muted
                 loop
                 playsinline
-                preload="auto"
+                preload="none"
                 aria-label="${esc(item.title)}"
                 title="点击开启或关闭声音"
               ></video>
@@ -312,12 +312,12 @@
           <div class="reel-screen">
             <video
               class="managed-video auto-play-video"
-              src="${esc(item.video)}"
+              data-src="${esc(item.video)}"
               ${item.poster ? `poster="${esc(item.poster)}"` : ""}
               muted
               loop
               playsinline
-              preload="metadata"
+              preload="none"
               aria-label="${esc(item.title)}"
               title="点击开启或关闭声音"
             ></video>
@@ -448,7 +448,7 @@
         <figure class="tablet-unit">
           <a class="tablet-frame" href="${esc(acc.url)}" target="_blank" rel="noopener noreferrer" aria-label="打开小红书账号 ${esc(acc.handle)}">
             <div class="tablet-screen">
-              <img src="${esc(acc.image)}" alt="小红书账号 ${esc(acc.handle)} 名片截图" loading="lazy" />
+              <img src="${esc(acc.image)}" alt="小红书账号 ${esc(acc.handle)} 名片截图" loading="lazy" decoding="async" />
               <span class="social-hover-cue" aria-hidden="true">前往主页 ${ICONS.external}</span>
             </div>
           </a>
@@ -470,7 +470,7 @@
             </div>
             <div class="retro-bar-strip" aria-hidden="true"></div>
             <a class="retro-viewport" href="${esc(note.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(note.title)}">
-              <img src="${esc(note.image)}" alt="${esc(note.title)}" loading="lazy" />
+              <img src="${esc(note.image)}" alt="${esc(note.title)}" loading="lazy" decoding="async" />
               <span class="social-hover-cue" aria-hidden="true">阅读原笔记 ${ICONS.external}</span>
             </a>
           </div>
@@ -538,7 +538,7 @@
       ? `<div class="podcast-flagship">
           <div class="flagship-profile">
             <a class="flagship-cover" href="${esc(yk.url)}" target="_blank" rel="noopener noreferrer" aria-label="前往硬氪小宇宙主页">
-              <img src="${esc(yk.cover)}" alt="硬氪播客封面" loading="lazy" />
+              <img src="${esc(yk.cover)}" alt="硬氪播客封面" loading="lazy" decoding="async" />
             </a>
             <div class="flagship-info">
               <div class="flagship-kicker">
@@ -570,7 +570,7 @@
               (ep) => `
             <a class="episode-item" href="${esc(ep.url)}" target="_blank" rel="noopener noreferrer" title="${esc(ep.title)}">
               <div class="episode-cover-wrap">
-                <img src="${esc(ep.cover)}" alt="${esc(ep.title)}" loading="lazy" />
+                <img src="${esc(ep.cover)}" alt="${esc(ep.title)}" loading="lazy" decoding="async" />
                 <span class="social-hover-cue" aria-hidden="true">小宇宙收听 ${ICONS.external}</span>
               </div>
               <div class="episode-caption">
@@ -603,7 +603,7 @@
                 (item) => `
               <a class="podcast-gallery-item" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" title="${esc(item.title)}">
                 <div class="podcast-gallery-cover">
-                  <img src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy" />
+                  <img src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy" decoding="async" />
                   <span class="social-hover-cue" aria-hidden="true">小宇宙 ${ICONS.external}</span>
                 </div>
                 <div class="podcast-gallery-info">
@@ -718,14 +718,36 @@
       });
     }
 
+    function ensureVideoSrc(v) {
+      if (v && v.dataset && v.dataset.src) {
+        v.src = v.dataset.src;
+        v.preload = "metadata";
+        v.removeAttribute("data-src");
+      }
+    }
+
     function resumeVisibleVideos() {
       if (!videoModal.hidden) return;
       visibleVideos.forEach((v) => {
+        ensureVideoSrc(v);
         v.play().catch(() => {});
       });
     }
 
     if ("IntersectionObserver" in window && inlineVideos.length) {
+      const preloadObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              ensureVideoSrc(entry.target);
+              preloadObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { rootMargin: "320px 0px", threshold: 0.01 }
+      );
+      inlineVideos.forEach((v) => preloadObserver.observe(v));
+
       const videoObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
@@ -733,6 +755,7 @@
             if (entry.isIntersecting) {
               visibleVideos.add(v);
               if (videoModal.hidden) {
+                ensureVideoSrc(v);
                 v.play().catch(() => {});
               }
             } else {
@@ -747,11 +770,15 @@
       );
       inlineVideos.forEach((v) => videoObserver.observe(v));
     } else {
-      inlineVideos.forEach((v) => v.play().catch(() => {}));
+      inlineVideos.forEach((v) => {
+        ensureVideoSrc(v);
+        v.play().catch(() => {});
+      });
     }
 
     inlineVideos.forEach((video) => {
       const toggleSound = () => {
+        ensureVideoSrc(video);
         const willUnmute = video.muted;
         if (willUnmute) {
           muteAllInlineVideos(video);

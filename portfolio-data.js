@@ -22,7 +22,7 @@ window.PORTFOLIO_DATA = {
     title: "馨雅·简历",
     subtitle: "Portfolio",
     tagline: "",
-    portrait: "./assets/images/portrait.png",
+    portrait: "./assets/images/portrait.jpg",
     portraitAlt: "范馨雅个人肖像照",
   },
 
@@ -188,7 +188,7 @@ window.PORTFOLIO_DATA = {
             },
             {
               title: "《大模型技术与开发开课啦！》",
-              image: "./assets/images/szu-3-llm.png",
+              image: "./assets/images/szu-3-llm.jpg",
               url: "https://wx.ihwrm.com/baokan/article/info.html?doc_id=4635685",
               secondaryUrl:
                 "https://my.feishu.cn/wiki/I6BuwfX89iT6BDkg9VPcA4KBnjd?from=from_copylink",
@@ -239,7 +239,7 @@ window.PORTFOLIO_DATA = {
             },
             {
               title: "《前调查记者刘万永：提高新闻专业性，永远在路上》",
-              image: "./assets/images/newstimes-3-liuwanyong.png",
+              image: "./assets/images/newstimes-3-liuwanyong.jpg",
               url: "https://mp.weixin.qq.com/s/G5Y1__40Mok3teokzq3A9A",
               highlight: "阅读量 1.5w · 多转载",
               tag: "业界对话",
@@ -344,7 +344,7 @@ window.PORTFOLIO_DATA = {
           "全流程负责从 0 到 1 建号定位、选题策划、嘉宾约访、采访提纲、录制剪辑、小宇宙上架与宣发",
         showTitle: "硬氪 · 36氪旗下硬科技官方播客",
         showSub: "专注硬件、硬科技、全球化报道 · 跑通「深度专题对谈 + 硬科技半月刊」双栏目",
-        cover: "./assets/images/podcast-yingke-cover.png",
+        cover: "./assets/images/podcast-yingke-cover.jpg",
         url: "https://www.xiaoyuzhoufm.com/podcast/6a165cd663bc99a3679b8f9f",
         stats: [
           { value: "11 期", label: "累计上线节目" },
@@ -403,7 +403,7 @@ window.PORTFOLIO_DATA = {
           badge: "编委 · 监制 · 原统筹",
           title: "深度训练营 · 播客组",
           role: "参与节目制作与播客组统筹，现担任编委及监制",
-          image: "./assets/images/podcast-shendu-cover.png",
+          image: "./assets/images/podcast-shendu-cover.jpg",
           url: "https://www.xiaoyuzhoufm.com/podcast/69cc8a943a042fed4c9cbfc8",
           cta: "前往小宇宙主页",
         },
