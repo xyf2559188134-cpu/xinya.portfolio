@@ -188,9 +188,9 @@
   function articleCardHtml(item, isNavy) {
     const imgStyle = item.objectPosition ? ` style="object-position: ${esc(item.objectPosition)}"` : "";
     const mediaInner = item.poster
-      ? `<img class="poster-bg" src="${esc(item.image)}" alt="" aria-hidden="true" loading="lazy" decoding="async" />
-          <img class="poster-fg" src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy" decoding="async" />`
-      : `<img src="${esc(item.image)}" alt="${esc(item.title)}"${imgStyle} loading="lazy" decoding="async" />`;
+      ? `<img class="poster-bg" src="${esc(item.image)}" alt="" aria-hidden="true" decoding="async" />
+          <img class="poster-fg" src="${esc(item.image)}" alt="${esc(item.title)}" decoding="async" />`
+      : `<img src="${esc(item.image)}" alt="${esc(item.title)}"${imgStyle} decoding="async" />`;
 
     return `
       <article class="article-card ${isNavy ? "is-navy" : ""}">
@@ -744,7 +744,7 @@
             }
           });
         },
-        { rootMargin: "320px 0px", threshold: 0.01 }
+        { rootMargin: "600px 0px", threshold: 0.01 }
       );
       inlineVideos.forEach((v) => preloadObserver.observe(v));
 
