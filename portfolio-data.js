@@ -486,14 +486,12 @@ window.PORTFOLIO_DATA = {
       accounts: [
         {
           handle: "@每到周末我要离开地球_o",
-          stats: "4,824 次赞与收藏",
           image: "./assets/images/xhs-account-1.jpg",
           url: "https://xhslink.com/o/4FEPiAriAh2",
           label: "前往主页",
         },
         {
           handle: "@木山",
-          stats: "1,526 次赞与收藏",
           image: "./assets/images/xhs-account-2.jpg",
           url: "https://xhslink.com/o/2U2oEfWiLke",
           label: "前往主页",
