@@ -270,6 +270,7 @@
               <video
                 class="managed-video auto-play-video"
                 data-src="${esc(item.video)}"
+                ${item.poster ? `poster="${esc(item.poster)}"` : ""}
                 muted
                 loop
                 playsinline
